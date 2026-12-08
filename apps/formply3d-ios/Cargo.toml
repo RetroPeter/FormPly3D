@@ -1,0 +1,21 @@
+[package]
+name = "formply3d-ios"
+description = "FormPly3D für das iPad: startet die App aus dem Xcode-Projekt (ios/)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+# Xcode links this library into the app; ios/main.m calls formply_main().
+[lib]
+crate-type = ["staticlib"]
+
+[dependencies]
+formply3d = { path = "../formply3d" }
+log = "0.4"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"

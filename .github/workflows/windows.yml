@@ -1,0 +1,39 @@
+name: Windows-Build
+
+# Nur auf Knopfdruck (Actions > Windows-Build > Run workflow), damit Pushes keine
+# Build-Minuten verbrauchen.
+on:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+          lfs: false
+
+      - name: Rust-Toolchain (aus rust-toolchain.toml)
+        run: rustup show
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Tests (Skizze, Extrudieren, alle Exportformate)
+        run: cargo test --profile ci -p formply3d
+
+      - name: Release bauen
+        run: cargo build --release -p formply3d
+
+      - name: Paket zusammenstellen
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item target/release/formply3d.exe dist/FormPly3D.exe
+          Copy-Item LICENSE, NOTICE.md, THIRD_PARTY_LICENSES.md dist/
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: FormPly3D-Windows
+          path: dist/

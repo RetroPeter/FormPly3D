@@ -1,0 +1,32 @@
+# Go / Builds
+/server/sync/formply-sync
+/server/sync/formply-sync-cli
+/server/sync/dist/
+# lokale Testdaten des Sync-Servers (enthalten Schlüssel und Zertifikate)
+/server/sync/data/
+/server/sync/deploy/data/
+*.pem
+# Editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Rust
+/target/
+
+# Windows-Pakete
+/dist/
+
+# Offline-Abhängigkeiten (nur im Quelltext-Paket)
+/vendor-crates/
+/.cargo/
+ios/build/
+ios/*.ipa
+__pycache__/
+# Android (Gradle, die gebaute Rust-Bibliothek)
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/jniLibs/
+android/local.properties

@@ -1,0 +1,17 @@
+// FormPly3D for Android: the activity and its packaging; the app itself is the Rust library
+// (apps/formply3d-android), built with cargo-ndk into app/src/main/jniLibs (see BAUEN-Android.md).
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = "FormPly3D"
+include ":app"

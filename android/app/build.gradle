@@ -1,0 +1,39 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "de.formply3d.app"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "de.formply3d.app"
+        // Android 11: the keyboard's height comes from the window insets
+        minSdk 30
+        targetSdk 35
+        versionCode 111
+        versionName "1.0.6"
+        ndk {
+            abiFilters "arm64-v8a"
+        }
+    }
+
+    buildTypes {
+        // the beta is signed with the debug key: installed by hand, not through a store
+        release {
+            signingConfig signingConfigs.debug
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging true
+        }
+    }
+}

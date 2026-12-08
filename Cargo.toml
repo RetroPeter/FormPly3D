@@ -1,0 +1,54 @@
+# FormPly3D – Rust-Workspace der Desktop-App.
+# Der CAD-Kern liegt als Git-Submodul unter third_party/.
+[workspace]
+resolver = "3"
+members = ["apps/formply3d", "apps/formply3d-ios", "apps/formply3d-android"]
+exclude = ["third_party", "server"]
+
+[workspace.package]
+version = "1.0.6"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+rust-version = "1.95"
+authors = ["Peter Schäfer (Peter Klecks)"]
+repository = "https://github.com/RetroPeter/FormPly3D"
+
+# Das angepasste egui/winit aus FormPly3D-Core. Ohne diese Patches passen die Viewport-Callbacks
+# des Kerns nicht zu egui-wgpu.
+[patch.crates-io]
+ecolor = { path = "third_party/core/vendor/egui/crates/ecolor" }
+eframe = { path = "third_party/core/vendor/egui/crates/eframe" }
+egui = { path = "third_party/core/vendor/egui/crates/egui" }
+egui-wgpu = { path = "third_party/core/vendor/egui/crates/egui-wgpu" }
+egui-winit = { path = "third_party/core/vendor/egui/crates/egui-winit" }
+egui_glow = { path = "third_party/core/vendor/egui/crates/egui_glow" }
+emath = { path = "third_party/core/vendor/egui/crates/emath" }
+epaint = { path = "third_party/core/vendor/egui/crates/epaint" }
+epaint_default_fonts = { path = "third_party/core/vendor/egui/crates/epaint_default_fonts" }
+winit = { path = "third_party/core/vendor/winit" }
+
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+
+[profile.dev]
+opt-level = 1
+debug = "line-tables-only"
+
+# Für Rechner mit wenig RAM (CI, Cloud-Builds): leicht optimiert, ohne LTO.
+[profile.ci]
+inherits = "dev"
+opt-level = 1
+debug = "line-tables-only"
+debug-assertions = false
+incremental = false
+
+[profile.ci.package."*"]
+opt-level = 2
+debug = false
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 16
+debug = "line-tables-only"

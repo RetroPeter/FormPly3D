@@ -1,0 +1,72 @@
+[package]
+name = "formply3d"
+description = "FormPly3D – parametrische 3D-CAD-App"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "formply3d"
+path = "src/main.rs"
+
+[features]
+# A desktop build that behaves like the iPad (its own file list, no slicer start), to try it out.
+mobile-preview = []
+
+[dependencies]
+# FormPly3D-Core (third_party/core)
+cad-engine = { package = "formply-engine", path = "../../third_party/core/crates/engine" }
+cad-view = { package = "formply-viewport", path = "../../third_party/core/crates/viewport" }
+cad-view-gpu = { package = "formply-viewport-gpu", path = "../../third_party/core/crates/viewport-gpu" }
+cad-view-egui = { package = "formply-viewport-egui", path = "../../third_party/core/crates/viewport-egui" }
+cad-record = { package = "plycore-record", path = "../../third_party/core/plycore/crates/plycore-record" }
+cad-io = { package = "formply-io", path = "../../third_party/core/crates/io" }
+
+# the client of FormPly3D Sync, shared with FormPly3D Vault
+formply-sync = { git = "https://github.com/RetroPeter/FormPly3D-Sync", rev = "5990ece2f83a471729d09ae9201a4a9253260302", features = ["app"] }
+serde = { version = "1", features = ["derive"] }
+eframe = { version = "0.37", default-features = false, features = ["default_fonts", "wgpu", "persistence"] }
+egui = { version = "0.37", features = ["default_fonts"] }
+egui-wgpu = "0.37"
+wgpu = { version = "30", default-features = false, features = ["std", "wgsl"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+log = "0.4"
+env_logger = { version = "0.11", default-features = false, features = ["auto-color", "humantime"] }
+# Bild speichern: the view as a PNG
+png = "0.18"
+# Referenzbilder (PNG, JPEG) for the 3D view
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+
+# The system's file dialogs; the tablets have none an app can call this way (see platform.rs).
+[target.'cfg(not(any(target_os = "ios", target_os = "android")))'.dependencies]
+# Linux windows (Wayland, X11) and the system clipboard: the clipboard crate would build its
+# Wayland part on the tablets too (they count as unix), so these stay off there.
+eframe = { version = "0.37", default-features = false, features = ["wayland", "x11", "clipboard"] }
+rfd = "0.17"
+
+# Screen readers (AccessKit); eframe has them on Android only with the GameActivity.
+[target.'cfg(not(target_os = "android"))'.dependencies.eframe]
+version = "0.37"
+default-features = false
+features = ["accesskit"]
+
+# The Android app runs in a NativeActivity (apps/formply3d-android starts it).
+[target.'cfg(target_os = "android")'.dependencies]
+eframe = { version = "0.37", default-features = false, features = ["android-native-activity"] }
+winit = "0.30"
+
+[build-dependencies]
+winresource = "0.1"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"

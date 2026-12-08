@@ -1,0 +1,25 @@
+[package]
+name = "formply3d-android"
+description = "FormPly3D für Android: startet die App in der NativeActivity des Gradle-Projekts (android/)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+# The activity loads libformply3d_android.so (android/app/src/main/AndroidManifest.xml:
+# android.app.lib_name).
+[lib]
+name = "formply3d_android"
+crate-type = ["cdylib"]
+
+[target.'cfg(target_os = "android")'.dependencies]
+formply3d = { path = "../formply3d" }
+jni = "0.21"
+android_logger = "0.15"
+log = "0.4"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
