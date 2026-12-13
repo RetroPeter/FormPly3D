@@ -550,11 +550,17 @@ impl FormPlyApp {
             self.status_seen = self.status.clone();
             self.status_since = ctx.input(|i| i.time);
         }
-        let (msg, err) = &self.status;
         // a message goes after 5 s, an error after 10 s (or when something new is started)
         let age = ctx.input(|i| i.time) - self.status_since;
-        let lasts = if *err { ERROR_SECONDS } else { STATUS_SECONDS };
-        let message = !msg.is_empty() && age <= lasts;
+        let lasts = if self.status.1 { ERROR_SECONDS } else { STATUS_SECONDS };
+        if age > lasts && !self.status.0.is_empty() {
+            // gone for good: the same text set again later (a second "Radius geändert") is a
+            // new message, not the one already seen
+            self.status = (String::new(), false);
+            self.status_seen = self.status.clone();
+        }
+        let (msg, err) = &self.status;
+        let message = !msg.is_empty();
         // the bottom line, or just above a tool bar standing there
         let bar_top = style::take_bar_top(ctx);
         if message {
@@ -574,13 +580,15 @@ impl FormPlyApp {
                 });
             });
         }
-        self.help_line(ctx, bar_top);
+        self.help_line(ctx, bar_top.is_some());
         self.step_hint(ctx);
     }
 
-    /// What the mouse (or fingers) do, in the bottom line on the right (above a tool bar standing
-    /// there, `bar_top`): for 10 seconds after the start and after a sketch begins, then it fades.
-    fn help_line(&mut self, ctx: &egui::Context, bar_top: Option<f32>) {
+    /// What the mouse (or fingers) do, in the bottom line on the right: for 10 seconds after the
+    /// start and after a sketch begins, then it fades. Not while a tool bar stands at the bottom
+    /// (`bar_open`): a wide one reaches under the line, and above it the line would run across
+    /// the view cube.
+    fn help_line(&mut self, ctx: &egui::Context, bar_open: bool) {
         let now = ctx.input(|i| i.time);
         let sketching = self.sketching();
         // back on the way from the start page, and when a sketch begins
@@ -589,7 +597,7 @@ impl FormPlyApp {
         }
         self.help_for = Some(sketching);
         let left = HELP_SECONDS - (now - self.help_since);
-        if left <= 0.0 {
+        if left <= 0.0 || bar_open {
             return;
         }
         ctx.request_repaint();
@@ -603,8 +611,7 @@ impl FormPlyApp {
         let color = style::TEXT_DIM.gamma_multiply(left.min(1.0) as f32);
         // measured from the screen's real bottom edge: the iPad's home bar area is free for a
         // line of small text, and its safe area would lift it a centimetre
-        let lift = bar_top.map_or(4.0, |top| ctx.content_rect().bottom() - top + 6.0);
-        egui::Area::new(egui::Id::unique("help")).anchor(egui::Align2::RIGHT_BOTTOM, [-EDGE, -lift]).constrain_to(ctx.viewport_rect()).interactable(false).show(ctx, |ui| {
+        egui::Area::new(egui::Id::unique("help")).anchor(egui::Align2::RIGHT_BOTTOM, [-EDGE, -4.0]).constrain_to(ctx.viewport_rect()).interactable(false).show(ctx, |ui| {
             ui.add(egui::Label::new(egui::RichText::new(help).size(11.5).color(color)).extend());
         });
     }

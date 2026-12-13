@@ -170,7 +170,7 @@ fn rename_file(session: &mut Session, name: &str, replace: bool) -> Result<Optio
     session.follow_file_rename(&old, &new);
     // the file keeps the design's name inside too: a design saved before stays saved
     if clean {
-        session.execute("file.save", &json!({ "path": new, "overwrite": true })).map_err(|e| (tf!("Umbenannt, aber nicht gespeichert: {}", "Renamed, but not saved: {}", crate::messages::for_user(&e.to_string())), false))?;
+        session.execute("file.save", &json!({ "path": new, "overwrite": true, "preview": true })).map_err(|e| (tf!("Umbenannt, aber nicht gespeichert: {}", "Renamed, but not saved: {}", crate::messages::for_user(&e.to_string())), false))?;
         // the copy the save keeps of the file it replaced is the same design
         let _ = std::fs::remove_file(format!("{new}.bak"));
     }

@@ -24,11 +24,14 @@ struct Row {
     suppressed: bool,
     is_sketch: bool,
     label: String,
+    /// Why the kernel could not compute the step with its values, when it could not: the model
+    /// goes on without it, so its row says so.
+    failed: Option<String>,
 }
 
 impl Row {
-    fn of(f: &cad_engine::doc::Feature) -> Row {
-        Row { id: f.id, name: f.name.clone(), suppressed: f.suppressed, is_sketch: matches!(f.kind, cad_engine::doc::FeatureKind::Sketch { .. }), label: step_label(f) }
+    fn of(f: &cad_engine::doc::Feature, failed: Option<String>) -> Row {
+        Row { id: f.id, name: f.name.clone(), suppressed: f.suppressed, is_sketch: matches!(f.kind, cad_engine::doc::FeatureKind::Sketch { .. }), label: step_label(f), failed }
     }
 }
 
@@ -50,12 +53,41 @@ impl FormPlyApp {
                 d.insert_temp(id, marked);
                 changed
             });
-            let rows: Vec<Row> = doc.features.iter().map(Row::of).collect();
+            let rows: Vec<Row> = doc.features.iter().map(|f| Row::of(f, self.step_error(f.id).map(crate::messages::step_failed))).collect();
             drop(doc);
             let mut action: Option<(&'static str, Value, String)> = None;
             let mut delete_shape: Option<(u64, Vec<String>, String)> = None;
             let mut delete: Option<(u64, String)> = None;
             let mut hot: Option<crate::direct::Shape> = None;
+            // a step dragged up or down the list: its index while held, and once let go; the
+            // rows' places say where to
+            let (mut held, mut dropped) = (None, None);
+            let mut places: Vec<egui::Rect> = Vec::new();
+            let mut moved: Option<(usize, usize)> = None;
+            // several steps picked with Ctrl+click are switched off or on together
+            self.steps_picked.retain(|id| rows.iter().any(|r| r.id == *id && !r.is_sketch));
+            if !self.steps_picked.is_empty() {
+                let picked: Vec<u64> = self.steps_picked.iter().copied().collect();
+                let count = plural(picked.len(), t!("Schritt gewählt", "step picked"), t!("Schritte gewählt", "steps picked"));
+                let mut together = None;
+                ui.horizontal_wrapped(|ui| {
+                    style::dim(ui, &count);
+                    if ui.small_button(t!("Ausschalten", "Switch off")).clicked() {
+                        together = Some(true);
+                    }
+                    if ui.small_button(t!("Einschalten", "Switch on")).clicked() {
+                        together = Some(false);
+                    }
+                    if ui.small_button("✕").on_hover_text(t!("Auswahl aufheben", "Clear the selection")).clicked() {
+                        self.steps_picked.clear();
+                    }
+                });
+                if let Some(off) = together {
+                    let done = if off { t!("ausgeschaltet", "switched off") } else { t!("eingeschaltet", "switched on") };
+                    action = Some(("timeline.suppress", json!({ "features": picked, "suppressed": off }), format!("{count}: {done}")));
+                    self.steps_picked.clear();
+                }
+            }
             let mut select: Option<Option<u64>> = None;
             // a new id whenever the number of rows changes: the area takes its new height at once
             // (it would otherwise keep the old one and hide the newest row below)
@@ -74,10 +106,10 @@ impl FormPlyApp {
                 .min_scrolled_height((rows.len() as f32 * 46.0 + shape_rows as f32 * 32.0 + picture_rows).min(room))
                 .max_height(room)
                 .show(ui, |ui| {
-                for Row { id, name, suppressed, is_sketch, label } in &rows {
+                for (index, Row { id, name, suppressed, is_sketch, label, failed }) in rows.iter().enumerate() {
                     let active = self.session.active_sketch == Some(*id);
                     let open = self.selected_feature == Some(*id);
-                    let fill = if active || open || marked == Some(*id) { style::ACCENT_SOFT } else { style::PANEL_SOFT };
+                    let fill = if active || open || marked == Some(*id) || self.steps_picked.contains(id) { style::ACCENT_SOFT } else { style::PANEL_SOFT };
                     let resp = egui::Frame::new().fill(fill).corner_radius(8.0).inner_margin(egui::Margin::symmetric(10, 6)).show(ui, |ui| {
                         ui.set_width(width - 44.0);
                         let mut text = egui::RichText::new(label.as_str());
@@ -112,6 +144,11 @@ impl FormPlyApp {
                                         delete = Some((*id, label.clone()));
                                     }
                                 }
+                                if let Some(why) = failed {
+                                    let (r, warn) = ui.allocate_exact_size(egui::vec2(22.0, 22.0), egui::Sense::hover());
+                                    icons::paint(ui.painter(), r.shrink(4.0), Icon::Warning, style::ACCENT);
+                                    warn.on_hover_text(why.as_str());
+                                }
                                 if *is_sketch {
                                     // the eye: the sketch shown or hidden (the bodies made from it stay)
                                     let shown = cad_engine::view::sketch_shown(&self.session, *id);
@@ -125,13 +162,24 @@ impl FormPlyApp {
                             });
                         });
                         if head.is_some_and(|h| h.clicked()) {
-                            select = Some(if open { None } else { Some(*id) });
+                            // with Ctrl, a step is picked to switch off or on with others;
+                            // a plain click opens it
+                            if ui.input(|i| i.modifiers.command) && !*is_sketch {
+                                if !self.steps_picked.remove(id) {
+                                    self.steps_picked.insert(*id);
+                                }
+                            } else {
+                                select = Some(if open { None } else { Some(*id) });
+                            }
                         }
                         if *is_sketch && self.unfolded.contains(id) {
                             self.shape_rows(ui, *id, &mut delete_shape, &mut hot);
                         }
                         if !open {
                             return;
+                        }
+                        if let Some(why) = failed {
+                            ui.label(egui::RichText::new(why.as_str()).size(11.5).color(style::ACCENT));
                         }
                         // the feature's inputs, editable
                         if self.inputs_for != Some((*id, self.revision)) {
@@ -167,6 +215,35 @@ impl FormPlyApp {
                     if scroll_to_marked && marked == Some(*id) {
                         resp.response.scroll_to_me(None);
                     }
+                    // the row is also the grip to move its step by (not under a finger, which
+                    // scrolls the list by dragging)
+                    if !crate::platform::MOBILE {
+                        places.push(resp.response.rect);
+                        let grip = ui.interact(resp.response.rect, egui::Id::unique(("history-step", *id)), egui::Sense::drag());
+                        if grip.dragged() {
+                            held = Some(index);
+                        }
+                        if grip.drag_stopped() {
+                            dropped = Some(index);
+                        }
+                    }
+                }
+                // where the step held would go: the slot before the first row whose middle is
+                // below the pointer. A line shows it; let go there, the step moves
+                if let Some(from) = held.or(dropped)
+                    && let Some(at) = ui.ctx().pointer_interact_pos()
+                {
+                    let slot = places.iter().filter(|r| r.center().y < at.y).count();
+                    let to = if slot > from { slot - 1 } else { slot };
+                    if dropped.is_some() {
+                        moved = (to != from).then_some((from, to));
+                    } else if ui.input(|i| i.pointer.is_decidedly_dragging()) {
+                        ui.ctx().set_cursor_icon(egui::CursorIcon::Grabbing);
+                        if to != from {
+                            let y = places.get(slot).map_or_else(|| places[slot - 1].bottom() + 2.0, |r| r.top() - 2.0);
+                            ui.painter().hline(ui.max_rect().x_range(), y, egui::Stroke::new(2.0, style::ACCENT));
+                        }
+                    }
                 }
                 // the reference pictures: part of the design, outside the order of the steps
                 if !self.session.doc.canvases.is_empty() {
@@ -183,6 +260,11 @@ impl FormPlyApp {
             }
             if let Some((id, label)) = delete {
                 self.delete_step(id, &label);
+            }
+            if let Some((from, to)) = moved {
+                let Row { id, label, .. } = &rows[from];
+                // the kernel refuses a place where a step that works would stop working
+                self.run_heavy("timeline.reorder", json!({ "feature": id, "position": to }), &tf!("{label} verschoben", "{label} moved"), |_| {});
             }
             if let Some((sketch, curves, label)) = delete_shape {
                 self.run_heavy_steps(delete_shape_commands(sketch, &curves), &tf!("{label} gelöscht", "{label} deleted"), |_| {});
@@ -316,7 +398,9 @@ impl FormPlyApp {
                         let expr = i["expression"].as_str().unwrap_or_default().to_string();
                         let linked = is_name(&expr).then(|| param_value(&expr).map(|v| (expr.clone(), v))).flatten();
                         let value = linked.as_ref().map_or(expr, |(_, v)| v.clone());
-                        Some(InputEdit { label: input_label(i["label"].as_str()?), param: i["param"].as_str()?.to_string(), value, unit: i["unit"].as_str().unwrap_or_default().to_string(), linked })
+                        let unit = i["unit"].as_str().unwrap_or_default().to_string();
+                        let value = if unit == "deg" { shown_deg(&value) } else { value };
+                        Some(InputEdit { label: input_label(i["label"].as_str()?), param: i["param"].as_str()?.to_string(), value, unit, linked })
                     })
                     .collect()
             })
@@ -325,6 +409,11 @@ impl FormPlyApp {
 
     pub(super) fn inputs_kind(&self, id: u64) -> &str {
         self.kinds.get(&id).map_or("", String::as_str)
+    }
+
+    /// The kernel's reason why step `id` could not be computed with its values, if it could not.
+    pub(super) fn step_error(&self, id: u64) -> Option<&str> {
+        self.session.model.result(id)?.error.as_deref()
     }
 }
 
@@ -364,10 +453,22 @@ pub(super) fn input_label(label: &str) -> String {
         "height" => t!("Höhe", "Height"),
         "width" => t!("Breite", "Width"),
         "length" => t!("Länge", "Length"),
-        "count" => t!("Anzahl", "Count"),
+        "count" | "quantity" => t!("Anzahl", "Count"),
+        "quantity 2" => t!("Anzahl (2. Richtung)", "Count (2nd direction)"),
         "spacing" => t!("Abstand", "Distance"),
+        "spacing 2" => t!("Abstand (2. Richtung)", "Distance (2nd direction)"),
         "offset" => t!("Versatz", "Offset"),
-        "taper" | "draft" => t!("Schräge", "Taper"),
+        "taper" | "draft" | "draft angle" => t!("Schräge", "Taper"),
+        "total angle" => t!("Winkel", "Angle"),
+        "angle 2" => t!("Zweiter Winkel", "Second angle"),
+        "twist" => t!("Verdrehung", "Twist"),
+        "scale" | "scale factor" => t!("Faktor", "Factor"),
+        "top radius" => t!("Radius oben", "Top radius"),
+        "major radius" => t!("Ringradius", "Ring radius"),
+        "minor radius" => t!("Rohrradius", "Tube radius"),
+        "thread depth" => t!("Gewindetiefe", "Thread depth"),
+        "chamfer angle" => t!("Fasenwinkel", "Chamfer angle"),
+        "chamfer depth" => t!("Fasentiefe", "Chamfer depth"),
         _ => return label.to_string(),
     };
     t.to_string()

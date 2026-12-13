@@ -1,5 +1,35 @@
 # Änderungen
 
+## 1.0.8
+
+### Bedienung
+- Ein Maßfeld markiert seine Zahl jetzt auch, wenn ein Werkzeug sich öffnet und das Feld von selbst den Cursor bekommt (ein Maß in der Skizze antippen, eine Kante zum Abrunden antippen). Bisher wurde das Getippte dort an die alte Zahl angehängt.
+- Dieselbe Meldung erscheint wieder, wenn sie zweimal hintereinander fällig ist, zum Beispiel „Radius geändert“ bei der zweiten Änderung.
+- Schlägt ein Werkzeug nach „Fertig“ erst beim Rechnen fehl, öffnet es sich wieder mit seiner Auswahl und seinen Werten. Der Wert ist markiert und lässt sich gleich berichtigen; bisher musste alles neu gewählt werden.
+
+### Verlauf
+- Lässt sich ein Schritt nach einer Änderung nicht mehr berechnen (etwa eine Abrundung, deren neuer Radius zu groß ist), sagt FormPly3D das und nennt den Grund. Bisher fehlte der Schritt im Modell, ohne dass etwas gemeldet wurde. Der Schritt trägt im Verlauf ein Warndreieck.
+- Kreismuster, Muster in Reihe und weitere Schritte zeigen ihre Felder auf Deutsch („Anzahl“, „Winkel“ …); Winkel stehen mit Gradzeichen da (360°).
+- Am Rechner lässt sich ein Schritt per Ziehen an eine andere Stelle im Verlauf verschieben. Eine Stelle, an der ein Schritt nicht mehr berechnet werden könnte, lehnt FormPly3D ab.
+- Mit Strg+Klick lassen sich mehrere Schritte wählen und zusammen aus- oder einschalten.
+
+### Druckprüfung
+- Die Druckprüfung sagt auch, ob das Modell auf den eingestellten Drucker passt, und sonst, um wie viel es zu groß ist.
+
+### Speichern
+- Ein Design speichert jetzt sein Anzeige-Netz mit. Damit zeigt FormPly3D Vault das Design als drehbare 3D-Vorschau. Die Datei wird dadurch etwas größer. Kein Netz liegt bei, wenn beim Speichern eine Skizze offen ist, ein Schritt fehlerhaft ist oder das Modell mehr als 100.000 Dreiecke hat.
+
+### Meldungen
+- Nach dem Löschen eines Körpers oder Referenzbilds heißt es „Rückgängig holt ihn zurück“ statt „Strg+Z …“: Die Taste gibt es auf dem iPad nicht.
+- Eine Rundung, die nicht passt, nennt auch nach „Fertig“ den größten Radius, der geht.
+- Ein Wert, der keine Zahl ist, wird so gemeldet (bisher „das geht so nicht“).
+
+### Oberfläche
+- iPad: Tastenkürzel heißen dort wie auf dem Mac (⌘ statt Strg). Ohne angeschlossene Tastatur zeigt das Menü keine Kürzel.
+- Einstellungen: Das Fenster ist so hoch, wie seine Zeilen brauchen, und scrollt nur noch, wenn der Bildschirm dafür zu niedrig ist. Auf Laptops war die erste Zeile angeschnitten.
+- Einstellungen: Der Name einer Einstellung steht auf Höhe ihrer Knöpfe, wie in FormPly3D Vault (bisher in der Mitte der Zeile).
+- Der Maus-Hinweis unten rechts bleibt weg, solange unten eine Werkzeugleiste steht; er lief sonst über den Ansichtswürfel.
+
 ## 1.0.7
 
 ### Oberfläche

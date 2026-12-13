@@ -94,9 +94,10 @@ pub fn keyboard_height(typing: bool) -> f32 {
     f32::from_bits(KEYBOARD.load(std::sync::atomic::Ordering::Relaxed))
 }
 
-/// Key names as the keyboard shows them: on the Mac ⌘ and ⇧ for Strg/Ctrl and Umschalt/Shift.
+/// Key names as the keyboard shows them: on the Mac and the iPad (whose shortcuts take ⌘ as
+/// well) ⌘ and ⇧ for Strg/Ctrl and Umschalt/Shift.
 pub fn keys(text: &str) -> std::borrow::Cow<'_, str> {
-    if cfg!(target_os = "macos") && (text.contains("Strg") || text.contains("Ctrl") || text.contains("Umschalt+") || text.contains("Shift+")) {
+    if cfg!(any(target_os = "macos", target_os = "ios")) && (text.contains("Strg") || text.contains("Ctrl") || text.contains("Umschalt+") || text.contains("Shift+")) {
         return text.replace("Strg+", "⌘").replace("Ctrl+", "⌘").replace("Umschalt+", "⇧").replace("Shift+", "⇧").into();
     }
     text.into()

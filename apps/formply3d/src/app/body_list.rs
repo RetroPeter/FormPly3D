@@ -189,7 +189,7 @@ impl FormPlyApp {
                                 }
                             }
                         }
-                        // bin, at the right end: the body goes (Strg+Z brings it back)
+                        // bin, at the right end: the body goes (Undo brings it back)
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                             let (r, bin) = ui.allocate_exact_size(egui::vec2(24.0, 24.0), egui::Sense::click());
                             if bin.hovered() {
@@ -197,7 +197,7 @@ impl FormPlyApp {
                             }
                             icons::paint(ui.painter(), r.shrink(3.0), Icon::Trash, if bin.hovered() { style::ACCENT } else { style::TEXT_DIM });
                             if bin.on_hover_text(t!("Körper löschen", "Delete body")).clicked() {
-                                action = Some(("solid.remove", json!({ "bodies": [row.name] }), tf!("{} gelöscht · Strg+Z holt ihn zurück", "{} deleted · Ctrl+Z brings it back", feature_name(&row.name))));
+                                action = Some(("solid.remove", json!({ "bodies": [row.name] }), tf!("{} gelöscht · Rückgängig holt ihn zurück", "{} deleted · Undo brings it back", feature_name(&row.name))));
                             }
                             let mut small = |icon: Icon, tip: &str| {
                                 let (r, b) = ui.allocate_exact_size(egui::vec2(22.0, 22.0), egui::Sense::click());

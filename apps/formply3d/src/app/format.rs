@@ -134,14 +134,22 @@ pub(super) fn with_unit(s: &str) -> String {
 /// length ("mm", "in" …) gets the chosen display unit, an angle ("deg") keeps that unit, and a
 /// count (unit "") stays a bare number. Expressions pass unchanged.
 pub(super) fn with_param_unit(s: &str, unit: &str) -> String {
-    let t = s.trim().replace(',', ".");
-    if t.parse::<f64>().is_err() {
-        return t;
-    }
     match unit {
-        "" => t,
+        "deg" => with_deg(s),
         "mm" | "cm" | "m" | "in" | "ft" => with_unit(s),
-        u => format!("{t} {u}"),
+        _ => {
+            let t = s.trim().replace(',', ".");
+            if unit.is_empty() || t.parse::<f64>().is_err() { t } else { format!("{t} {unit}") }
+        }
+    }
+}
+
+/// An angle's expression as the history shows it: "360 deg" → "360°". Anything but a plain
+/// number of degrees stays as the kernel has it.
+pub(super) fn shown_deg(expr: &str) -> String {
+    match expr.strip_suffix("deg").map(str::trim_end) {
+        Some(n) if n.parse::<f64>().is_ok() => format!("{n}°"),
+        _ => expr.to_string(),
     }
 }
 
@@ -173,6 +181,18 @@ mod tests {
         assert_eq!(feature_name("Body1 (2)"), "Körper 1 (2)");
         assert_eq!(feature_name("Mein Teil"), "Mein Teil");
         assert_eq!(feature_name("Hole"), "Bohrung");
+    }
+
+    #[test]
+    fn angles_and_counts_of_a_step() {
+        assert_eq!(shown_deg("360 deg"), "360°");
+        assert_eq!(shown_deg("22.5 deg"), "22.5°");
+        assert_eq!(shown_deg("turns * 90 deg"), "turns * 90 deg");
+        assert_eq!(with_param_unit("90°", "deg"), "90 deg");
+        assert_eq!(with_param_unit("22,5", "deg"), "22.5 deg");
+        assert_eq!(with_param_unit("360 deg", "deg"), "360 deg");
+        assert_eq!(with_param_unit("6", ""), "6");
+        assert_eq!(with_param_unit("holes * 2", ""), "holes * 2");
     }
 
     #[test]

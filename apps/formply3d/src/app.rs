@@ -41,7 +41,7 @@ mod art;
 mod templates;
 mod tips;
 use mode::{FaceMode, Mode};
-use format::{ago, feature_name, fmt_mm, parse_mm, plural, shape_label, step_label, with_deg, with_param_unit, with_unit};
+use format::{ago, feature_name, fmt_mm, parse_mm, plural, shape_label, shown_deg, step_label, with_deg, with_param_unit, with_unit};
 #[cfg(test)]
 pub(crate) use history::delete_shape_commands;
 use history::InputEdit;
@@ -220,6 +220,8 @@ pub struct FormPlyApp {
     quitting: bool,
     /// The history entry opened for editing, and its inputs as the kernel reports them.
     selected_feature: Option<u64>,
+    /// The steps picked in the history with Ctrl+click, to switch off or on together.
+    steps_picked: std::collections::BTreeSet<u64>,
     /// Sketches unfolded in the history to list their shapes, and the shapes listed (per sketch
     /// and revision).
     unfolded: std::collections::HashSet<u64>,
@@ -405,6 +407,7 @@ impl FormPlyApp {
             confirm: None,
             quitting: false,
             selected_feature: None,
+            steps_picked: Default::default(),
             unfolded: std::collections::HashSet::new(),
             sketch_shapes: std::collections::HashMap::new(),
             gesture: None,

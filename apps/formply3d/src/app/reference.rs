@@ -310,7 +310,7 @@ impl FormPlyApp {
         }
         self.reference = (open && !delete).then_some(r);
         if delete {
-            self.run("canvas.delete", json!({ "canvas": c.id }), t!("Referenzbild gelöscht · Strg+Z holt es zurück", "Reference picture deleted · Ctrl+Z brings it back"));
+            self.run("canvas.delete", json!({ "canvas": c.id }), t!("Referenzbild gelöscht · Rückgängig holt es zurück", "Reference picture deleted · Undo brings it back"));
         }
         if another {
             self.pick_reference(None);

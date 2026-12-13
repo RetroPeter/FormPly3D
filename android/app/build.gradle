@@ -18,8 +18,8 @@ android {
         minSdk 30
         // Google Play takes new apps and updates only for the latest Android (16)
         targetSdk 36
-        versionCode 112
-        versionName "1.0.7"
+        versionCode 113
+        versionName "1.0.8"
         ndk {
             abiFilters "arm64-v8a"
         }

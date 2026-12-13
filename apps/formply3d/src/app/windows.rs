@@ -7,31 +7,29 @@ impl FormPlyApp {
     pub(super) fn settings_window(&mut self, ctx: &egui::Context) {
         let mut open = self.is_open(Panel::Settings);
         let mut shortcuts = false;
-        // inside the screen's safe area, so the title bar never covers the first row; about
-        // three quarters of its height (more to read at once, the rest scrolls)
+        // inside the screen's safe area, so the title bar never covers the first row; as tall as
+        // its rows need, and only where the screen is too low for them all do they scroll
         let room = ctx.content_rect();
-        let tall = room.height() * 0.78;
+        let tall = (room.height() - 96.0).max(200.0);
         egui::Window::new(t!("Einstellungen", "Settings")).open(&mut open).collapsible(false).resizable(false).default_width(720.0).anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
             .constrain_to(room)
-            .min_height(tall)
-            .max_height(tall)
-            .vscroll(true)
             .show(ctx, |ui| {
-            ui.add_space(6.0);
-            // one row per setting: its name on the left, the choices as pills, a short hint below
-            egui::Grid::new("prefs").num_columns(2).min_col_width(220.0).spacing([24.0, ROW_GAP]).show(ui, |ui| {
+            egui::ScrollArea::vertical().max_height(tall).min_scrolled_height(tall).show(ui, |ui| {
+                // the whole width of the window, so the lines between the settings reach both edges
+                ui.set_width(ui.available_width());
+                ui.add_space(6.0);
+                // one row per setting: its name on the left, the choices as pills, a short hint below;
                 // the language first: in the other language, too, it is found right away
-                row_label(ui, "Sprache / Language");
-                let mut idx = usize::from(self.prefs.language == "en");
-                if pills(ui, &mut idx, &["Deutsch", "English"]) {
-                    self.prefs.language = if idx == 1 { "en" } else { "de" }.into();
-                    crate::i18n::set_english(idx == 1);
-                    self.prefs.save();
-                }
-                ui.end_row();
+                setting_row(ui, "Sprache / Language", |ui| {
+                    let mut idx = usize::from(self.prefs.language == "en");
+                    if pills(ui, &mut idx, &["Deutsch", "English"]) {
+                        self.prefs.language = if idx == 1 { "en" } else { "de" }.into();
+                        crate::i18n::set_english(idx == 1);
+                        self.prefs.save();
+                    }
+                });
                 rule(ui);
-                row_label(ui, t!("Maßeinheit", "Units"));
-                ui.vertical(|ui| {
+                setting_row(ui, t!("Maßeinheit", "Units"), |ui| {
                     let mut idx = crate::prefs::UNITS.iter().position(|(u, _)| *u == self.prefs.units).unwrap_or(0);
                     if pills(ui, &mut idx, &crate::prefs::UNITS.map(|u| u.0)) {
                         self.prefs.units = crate::prefs::UNITS[idx].0.to_string();
@@ -47,12 +45,10 @@ impl FormPlyApp {
                     }
                     hint(ui, crate::prefs::UNITS[idx].1.get());
                 });
-                ui.end_row();
                 rule(ui);
                 self.printer_setting(ui);
                 rule(ui);
-                row_label(ui, t!("Automatisch sichern", "Autosave"));
-                ui.vertical(|ui| {
+                setting_row(ui, t!("Automatisch sichern", "Autosave"), |ui| {
                     let mut idx = usize::from(!self.prefs.autosave);
                     if pills(ui, &mut idx, &[t!("Ein", "On"), t!("Aus", "Off")]) {
                         self.prefs.autosave = idx == 0;
@@ -61,10 +57,8 @@ impl FormPlyApp {
                     }
                     hint(ui, t!("Jede Minute, mit Wiederherstellung nach einem Absturz.", "Every minute, with recovery after a crash."));
                 });
-                ui.end_row();
                 rule(ui);
-                row_label(ui, t!("Kantenglättung", "Anti-aliasing"));
-                ui.vertical(|ui| {
+                setting_row(ui, t!("Kantenglättung", "Anti-aliasing"), |ui| {
                     let mut idx = usize::from(self.prefs.msaa < 4);
                     if pills(ui, &mut idx, &[t!("Hoch (4×)", "High (4×)"), t!("Aus (flüssiger)", "Off (smoother)")]) {
                         self.prefs.msaa = if idx == 0 { 4 } else { 1 };
@@ -73,12 +67,10 @@ impl FormPlyApp {
                     }
                     hint(ui, t!("Gilt ab dem nächsten Start.", "Applies from the next start."));
                 });
-                ui.end_row();
                 // a tablet has one graphics API: nothing to choose
                 if !crate::platform::MOBILE {
                     rule(ui);
-                    row_label(ui, t!("Grafikschnittstelle", "Graphics API"));
-                    ui.vertical(|ui| {
+                    setting_row(ui, t!("Grafikschnittstelle", "Graphics API"), |ui| {
                         const BACKENDS: [(&str, Text); 3] = [("auto", Text::new("Automatisch", "Automatic")), ("dx12", Text::new("DirectX 12", "DirectX 12")), ("vulkan", Text::new("Vulkan", "Vulkan"))];
                         let mut idx = BACKENDS.iter().position(|b| b.0 == self.prefs.backend).unwrap_or(0);
                         if pills(ui, &mut idx, &BACKENDS.map(|b| b.1.get())) {
@@ -88,11 +80,9 @@ impl FormPlyApp {
                         }
                         hint(ui, t!("Gilt ab dem nächsten Start. Bei Bildfehlern die andere probieren.", "Applies from the next start. On display glitches, try the other one."));
                     });
-                    ui.end_row();
                 }
                 rule(ui);
-                row_label(ui, t!("Finger", "Finger"));
-                ui.vertical(|ui| {
+                setting_row(ui, t!("Finger", "Finger"), |ui| {
                     use crate::prefs::Finger;
                     const MODES: [Finger; 3] = [Finger::Direct, Finger::Confirm, Finger::Pencil];
                     let mut idx = MODES.iter().position(|m| *m == self.prefs.finger).unwrap_or(0);
@@ -107,10 +97,8 @@ impl FormPlyApp {
                         Finger::Pencil => t!("Nur der Apple Pencil zeichnet, der Finger bewegt die Ansicht.", "Only the Apple Pencil draws; a finger moves the view."),
                     });
                 });
-                ui.end_row();
                 rule(ui);
-                row_label(ui, t!("Beschriftung der Werkzeuge", "Tool labels"));
-                ui.vertical(|ui| {
+                setting_row(ui, t!("Beschriftung der Werkzeuge", "Tool labels"), |ui| {
                     let mut idx = usize::from(!self.prefs.rail_labels);
                     if pills(ui, &mut idx, &[t!("Ein", "On"), t!("Aus", "Off")]) {
                         self.prefs.rail_labels = idx == 0;
@@ -118,27 +106,24 @@ impl FormPlyApp {
                     }
                     hint(ui, t!("Namen neben den Knöpfen links und rechts. Ohne Namen bleibt mehr Platz für das Modell.", "Names beside the buttons on the left and right. Without them the model has more room."));
                 });
-                ui.end_row();
                 rule(ui);
-                row_label(ui, t!("Bildrate anzeigen", "Show frame rate"));
-                ui.vertical(|ui| {
+                setting_row(ui, t!("Bildrate anzeigen", "Show frame rate"), |ui| {
                     let mut idx = usize::from(!self.show_perf);
                     if pills(ui, &mut idx, &[t!("Ein", "On"), t!("Aus", "Off")]) {
                         self.show_perf = idx == 0;
                     }
                     hint(ui, if crate::platform::has_keyboard() { t!("Bildrate und Grafikkarte oben einblenden (F3).", "Show frame rate and graphics card at the top (F3).") } else { t!("Bildrate und Grafikkarte oben einblenden.", "Show frame rate and graphics card at the top.") });
                 });
-                ui.end_row();
                 if crate::platform::has_keyboard() {
                     rule(ui);
-                    row_label(ui, t!("Tastenkürzel", "Shortcuts"));
-                    if ui.add(egui::Button::new(egui::RichText::new(t!("Anzeigen (F1)", "Show (F1)")).size(14.5))).clicked() {
-                        shortcuts = true;
-                    }
-                    ui.end_row();
+                    setting_row(ui, t!("Tastenkürzel", "Shortcuts"), |ui| {
+                        if ui.add(egui::Button::new(egui::RichText::new(t!("Anzeigen (F1)", "Show (F1)")).size(14.5))).clicked() {
+                            shortcuts = true;
+                        }
+                    });
                 }
+                ui.add_space(6.0);
             });
-            ui.add_space(6.0);
         });
         if !open {
             self.close_panel(Panel::Settings);
@@ -167,6 +152,8 @@ impl FormPlyApp {
                     (t!("Rechte/mittlere Maustaste, Umschalt+links", "Right/middle mouse button, Shift+left"), t!("Verschieben", "Pan")),
                     (t!("Mausrad, zwei Finger", "Mouse wheel, two fingers"), t!("Zoomen / verschieben", "Zoom / pan")),
                     (t!("Datei ins Fenster ziehen", "Drop a file into the window"), t!("Öffnen bzw. importieren", "Open or import")),
+                    (t!("Schritt im Verlauf ziehen", "Drag a step in the history"), t!("An eine andere Stelle verschieben", "Move it to another place")),
+                    (t!("Strg+Klick im Verlauf", "Ctrl+click in the history"), t!("Mehrere Schritte wählen (aus- oder einschalten)", "Pick several steps (switch off or on)")),
                 ] {
                     ui.label(egui::RichText::new(crate::platform::keys(k)).strong());
                     ui.label(what);
@@ -192,20 +179,20 @@ impl FormPlyApp {
                 ui.add_space(4.0);
                 ui.separator();
                 ui.add_space(4.0);
-                match centered_buttons(ui, &[Btn::Plain(t!("Abbrechen", "Cancel")), Btn::Plain(t!("Nicht speichern", "Don't save")), Btn::Main(t!("Speichern", "Save"), true)]) {
-                    Some(2) => {
+                match centered_buttons(ui, &[Btn::plain(t!("Abbrechen", "Cancel"), Unsaved::Cancel), Btn::plain(t!("Nicht speichern", "Don't save"), Unsaved::Discard), Btn::main(t!("Speichern", "Save"), true, Unsaved::Save)]) {
+                    Some(Unsaved::Save) => {
                         self.save(false);
                         if !self.session.is_dirty() {
                             self.confirm = None;
                             self.replace(what.clone());
                         }
                     }
-                    Some(1) => {
+                    Some(Unsaved::Discard) => {
                         self.session.mark_saved();
                         self.confirm = None;
                         self.replace(what.clone());
                     }
-                    Some(_) => self.confirm = None,
+                    Some(Unsaved::Cancel) => self.confirm = None,
                     None => {}
                 }
             });
@@ -230,9 +217,10 @@ impl FormPlyApp {
                         ui.label(egui::RichText::new(tf!("{} Elemente · gesichert vor {}", "{} items · saved {} ago", e.features, ago(when))).size(11.5).color(style::TEXT_DIM));
                     });
                     ui.add_space(4.0);
-                    ui.push_id(&e.id, |ui| match centered_buttons(ui, &[Btn::Plain(t!("Verwerfen", "Discard")), Btn::Main(t!("Öffnen", "Open"), true)]) {
-                        Some(1) => self.replace(Replace::Recover(e.id.clone())),
-                        Some(_) => {
+                    ui.push_id(&e.id, |ui| match centered_buttons(ui, &[Btn::plain(t!("Verwerfen", "Discard"), false), Btn::main(t!("Öffnen", "Open"), true, true)]) {
+                        // opened, or thrown away
+                        Some(true) => self.replace(Replace::Recover(e.id.clone())),
+                        Some(false) => {
                             if let Some(dir) = crate::prefs::recovery_dir() {
                                 let _ = cad_engine::recovery::remove(&dir, &e.id);
                             }
@@ -261,17 +249,37 @@ impl FormPlyApp {
     }
 }
 
-/// A button of [`centered_buttons`]: the main action (filled with the accent, and whether it can
-/// be pressed yet) or a plain one. The main action goes last, on the right.
-pub(crate) enum Btn<'a> {
-    Plain(&'a str),
-    Main(&'a str, bool),
+/// What the "Ungespeicherte Änderungen" prompt was answered with.
+#[derive(Clone, Copy)]
+enum Unsaved {
+    Cancel,
+    Discard,
+    Save,
+}
+
+/// A button of [`centered_buttons`], and what pressing it means to the caller. The main action
+/// (filled with the accent) goes last, on the right.
+pub(crate) struct Btn<'a, T> {
+    text: &'a str,
+    /// The main action, and whether it can be pressed yet; `None` for a plain button.
+    main: Option<bool>,
+    means: T,
+}
+
+impl<'a, T> Btn<'a, T> {
+    pub(crate) fn plain(text: &'a str, means: T) -> Self {
+        Btn { text, main: None, means }
+    }
+
+    pub(crate) fn main(text: &'a str, ready: bool, means: T) -> Self {
+        Btn { text, main: Some(ready), means }
+    }
 }
 
 /// A row of buttons in the middle of a dialog, all as wide as the widest (or each as wide as its
-/// text when that would not fit): which was pressed.
-pub(crate) fn centered_buttons(ui: &mut egui::Ui, buttons: &[Btn]) -> Option<usize> {
-    let texts: Vec<String> = buttons.iter().map(|b| match b { Btn::Plain(t) | Btn::Main(t, _) => (*t).to_string() }).collect();
+/// text when that would not fit): what the one pressed means.
+pub(crate) fn centered_buttons<T: Copy>(ui: &mut egui::Ui, buttons: &[Btn<T>]) -> Option<T> {
+    let texts: Vec<String> = buttons.iter().map(|b| b.text.to_string()).collect();
     let font = egui::TextStyle::Button.resolve(ui.style());
     let own: Vec<f32> = texts.iter().map(|t| (ui.fonts_mut(|f| f.layout_no_wrap(t.clone(), font.clone(), style::TEXT).size().x) + 28.0).max(96.0)).collect();
     let gap = 8.0;
@@ -284,13 +292,13 @@ pub(crate) fn centered_buttons(ui: &mut egui::Ui, buttons: &[Btn]) -> Option<usi
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = gap;
         ui.add_space(((ui.available_width() - total) / 2.0).max(0.0));
-        for (i, ((button, text), w)) in buttons.iter().zip(&texts).zip(widths).enumerate() {
-            let (b, enabled) = match button {
-                Btn::Main(_, enabled) => (egui::Button::new(egui::RichText::new(text).color(egui::Color32::WHITE)).fill(style::ACCENT), *enabled),
-                Btn::Plain(_) => (egui::Button::new(text.as_str()), true),
+        for ((button, text), w) in buttons.iter().zip(&texts).zip(widths) {
+            let (b, enabled) = match button.main {
+                Some(ready) => (egui::Button::new(egui::RichText::new(text).color(egui::Color32::WHITE)).fill(style::ACCENT), ready),
+                None => (egui::Button::new(text.as_str()), true),
             };
             if ui.add_enabled_ui(enabled, |ui| ui.add_sized([w, 32.0], b.corner_radius(14.0))).inner.clicked() {
-                pressed = Some(i);
+                pressed = Some(button.means);
             }
         }
     });
@@ -306,21 +314,20 @@ pub(super) fn combo(ui: &mut egui::Ui, id: &str, value: &mut usize, choices: &[&
     });
 }
 
-/// The gap between two rows of the settings, with the line in its middle.
-const ROW_GAP: f32 = 12.0;
-
-/// A grey line across the settings, in the middle of the gap above the row that starts here.
-fn rule(ui: &mut egui::Ui) {
-    let y = ui.cursor().top() - ROW_GAP / 2.0;
-    ui.painter().hline(ui.max_rect().x_range(), y, ui.visuals().widgets.noninteractive.bg_stroke);
+/// One row of the settings, as in FormPly3D Vault: the name on the left, level with the choices
+/// on the right.
+pub(super) fn setting_row(ui: &mut egui::Ui, label: &str, add: impl FnOnce(&mut egui::Ui)) {
+    ui.horizontal_top(|ui| {
+        // a 220 px name column, then a 24 px gap; the name as tall as a row of pills
+        let (r, _) = ui.allocate_exact_size(egui::vec2(244.0 - ui.spacing().item_spacing.x, 34.0), egui::Sense::hover());
+        ui.painter().text(r.left_center(), egui::Align2::LEFT_CENTER, label, egui::FontId::proportional(15.0), style::TEXT);
+        ui.vertical(add);
+    });
 }
 
-/// A setting's name, in the left column of the settings.
-pub(super) fn row_label(ui: &mut egui::Ui, text: &str) {
-    // centred on the height of a row of pills, so the name sits level with the choices
-    ui.allocate_ui_with_layout(egui::vec2(200.0, 26.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {
-        ui.label(egui::RichText::new(text).size(15.0).color(style::TEXT));
-    });
+/// The grey line between two settings; the spacing of the rows above and below it is the gap.
+fn rule(ui: &mut egui::Ui) {
+    ui.add(egui::Separator::default().spacing(0.0));
 }
 
 /// A short explanation under a setting's choices.

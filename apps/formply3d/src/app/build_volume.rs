@@ -37,9 +37,16 @@ pub(super) fn overhang(model: [f64; 3], volume: [f64; 3]) -> [f64; 3] {
     [0, 1, 2].map(|i| (model[i] - volume[i]).max(0.0))
 }
 
+/// By how much per axis a model of that `overhang` is too large, to read: "X +12 mm, Z +3 mm".
+/// `None` when it fits.
+pub(super) fn too_large(overhang: [f64; 3]) -> Option<String> {
+    let parts: Vec<String> = ["X", "Y", "Z"].iter().zip(overhang).filter(|(_, d)| *d > 1e-6).map(|(a, d)| format!("{a} +{}", fmt_mm(d))).collect();
+    (!parts.is_empty()).then(|| parts.join(", "))
+}
+
 impl FormPlyApp {
     /// The size of everything visible (X, Y, Z), asked once per change of the design.
-    fn model_size(&mut self) -> Option<[f64; 3]> {
+    pub(super) fn model_size(&mut self) -> Option<[f64; 3]> {
         if let Some((rev, size)) = self.model_size_cache
             && rev == self.revision
         {
@@ -80,8 +87,8 @@ impl FormPlyApp {
             return;
         }
         let (name, v) = printer(&self.prefs);
-        let fit = self.model_size().map(|m| overhang(m, v));
-        let too_big = fit.is_some_and(|o| o.iter().any(|d| *d > 1e-6));
+        let fit = self.model_size().map(|m| too_large(overhang(m, v)));
+        let too_big = fit.as_ref().is_some_and(Option::is_some);
         // green while it fits, the accent red when it does not
         let col = if too_big { style::ACCENT } else { style::OK };
         let (hx, hy) = (v[0] / 2.0, v[1] / 2.0);
@@ -105,11 +112,8 @@ impl FormPlyApp {
         let Some(tag) = at([-hx, -hy], v[2]) else { return };
         let mut text = format!("{name} · {} × {} × {} mm", v[0], v[1], v[2]);
         match fit {
-            Some(o) if too_big => {
-                let parts: Vec<String> = ["X", "Y", "Z"].iter().zip(o).filter(|(_, d)| *d > 1e-6).map(|(a, d)| format!("{a} +{}", fmt_mm(d))).collect();
-                text.push_str(&tf!(" · zu groß: {}", " · too large: {}", parts.join(", ")));
-            }
-            Some(_) => text.push_str(t!(" · passt", " · fits")),
+            Some(Some(by)) => text.push_str(&tf!(" · zu groß: {}", " · too large: {}", by)),
+            Some(None) => text.push_str(t!(" · passt", " · fits")),
             None => {}
         }
         crate::direct::label(painter, tag + egui::vec2(0.0, -14.0), &text, too_big);
@@ -117,8 +121,7 @@ impl FormPlyApp {
 
     /// The printer choice in the settings.
     pub(super) fn printer_setting(&mut self, ui: &mut egui::Ui) {
-        super::windows::row_label(ui, t!("3D-Drucker", "3D printer"));
-        ui.vertical(|ui| {
+        super::windows::setting_row(ui, t!("3D-Drucker", "3D printer"), |ui| {
             let names: Vec<&str> = PRINTERS.iter().map(|p| p.1).chain(std::iter::once(t!("Eigener Drucker …", "Own printer …"))).collect();
             let mut idx = PRINTERS.iter().position(|p| p.0 == self.prefs.printer).unwrap_or(if self.prefs.printer == CUSTOM { PRINTERS.len() } else { 0 });
             let before = idx;
@@ -143,7 +146,6 @@ impl FormPlyApp {
                 super::windows::hint(ui, &tf!("Bauraum {} × {} × {} mm", "Build volume {} × {} × {} mm", v[0], v[1], v[2]));
             }
         });
-        ui.end_row();
     }
 }
 

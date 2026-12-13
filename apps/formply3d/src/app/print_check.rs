@@ -41,6 +41,9 @@ impl FormPlyApp {
         }
         let Some((_, found)) = &self.print_check else { return };
         let (overhang, thin) = (found.overhang, found.thin);
+        // whether the model fits the printer chosen in the settings, by its size
+        let (printer, volume) = build_volume::printer(&self.prefs);
+        let too_large = self.model_size().map(|m| build_volume::too_large(build_volume::overhang(m, volume)));
         let mut changed = false;
         let mut look = None;
         egui::Popup::from_response(button)
@@ -86,6 +89,11 @@ impl FormPlyApp {
                 if overhang.0 <= 0.0 && thin.0 <= 0.0 {
                     ui.colored_label(style::OK, t!("Alles druckbar", "All printable"));
                 }
+                match &too_large {
+                    Some(Some(by)) => ui.colored_label(style::ACCENT, tf!("Zu groß für {printer}: {by}", "Too large for {printer}: {by}")),
+                    Some(None) => ui.colored_label(style::OK, tf!("Passt auf {printer}", "Fits {printer}")),
+                    None => return,
+                };
             });
         if changed {
             self.prefs.save();

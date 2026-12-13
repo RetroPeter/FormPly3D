@@ -73,6 +73,18 @@ fn is_number(ctx: &egui::Context, id: egui::Id) -> bool {
     ctx.data(|d| d.get_temp::<(u64, Vec<egui::Id>)>(egui::Id::unique("number_fields")).is_some_and(|(f, ids)| f == frame && ids.contains(&id)))
 }
 
+/// Whether the field `id` has the focus now and did not have it in the pass before, however it
+/// got it. (egui's own `gained_focus` misses a focus asked for after the field was laid out, as
+/// a tool bar does for its value when it opens.)
+fn focus_gained(ui: &egui::Ui, id: egui::Id, focused: bool) -> bool {
+    if !focused {
+        return false;
+    }
+    let pass = ui.ctx().cumulative_pass_nr();
+    let last = ui.data_mut(|d| std::mem::replace(d.get_temp_mut_or_insert_with(id.with("focused-in-pass"), || 0u64), pass));
+    last + 1 < pass
+}
+
 /// Adds `field`, a one-line field for a number (a length, an angle, a count): on the iPad it
 /// gets the keypad. Its value is selected whenever it gets the focus (click, tap, Tab, a tool
 /// opening), so typing replaces it; a second click places the cursor.
@@ -81,7 +93,7 @@ pub(super) fn number(ui: &mut egui::Ui, field: egui::TextEdit<'_>) -> egui::Resp
     let r = out.response.response;
     mark_number(ui.ctx(), r.id);
     let pending = r.id.with("select-on-focus");
-    if r.gained_focus() {
+    if focus_gained(ui, r.id, r.has_focus()) {
         ui.data_mut(|d| d.insert_temp(pending, true));
     }
     // only once the press is over: egui places the cursor where the pointer went down and would

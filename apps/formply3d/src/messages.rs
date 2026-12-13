@@ -38,6 +38,16 @@ pub fn constraint_name(kind: &str) -> Option<&'static str> {
     })
 }
 
+/// What a kernel message without a German wording becomes (its details stay in the log).
+const UNKNOWN: &str = "das geht so nicht";
+
+/// Why a step of the history could not be computed with its values, as its row and the status
+/// line say it: the kernel's reason where it is a known one.
+pub fn step_failed(why: &str) -> String {
+    let reason = for_user(why);
+    if reason == UNKNOWN { t!("Lässt sich mit diesen Werten nicht berechnen", "Cannot be computed with these values").into() } else { reason }
+}
+
 /// A kernel message for the user, in the window's language where it is one of the known ones.
 pub fn for_user(msg: &str) -> String {
     for_user_with(msg, &|_| None)
@@ -85,7 +95,7 @@ pub fn for_user_with(msg: &str, name: &dyn Fn(&str) -> Option<String>) -> String
     german(msg.trim()).unwrap_or_else(|| {
         // never the kernel's English: the details stay in the log
         log::info!("Meldung ohne Übersetzung: {msg}");
-        "das geht so nicht".into()
+        UNKNOWN.into()
     })
 }
 
@@ -124,6 +134,25 @@ fn german(m: &str) -> Option<String> {
     }
     if let (Some(form), Some(d)) = (between(m, "no ", " thread fits a "), between(m, " thread fits a ", " mm")) {
         return Some(format!("Für {} mm gibt es kein passendes {form}-Gewinde", mm(d)));
+    }
+    // "the fillet is larger than the faces beside its edges allow; the largest radius that fits is 1.6 mm"
+    if let Some((_, r)) = m.split_once("the largest radius that fits is ") {
+        return Some(format!("Rundung zu groß für diese Kanten, höchstens {}", mm(r.trim())));
+    }
+    // a value typed that is no number or formula: "expression: unexpected input in `30 mm40`"
+    if let Some((_, what)) = m.split_once("expression: ") {
+        if let Some(name) = between(what, "unknown parameter `", "`") {
+            return Some(format!("Den Parameter „{name}“ gibt es nicht"));
+        }
+        if let Some(unit) = between(what, "unknown unit `", "`") {
+            return Some(format!("Die Einheit „{unit}“ gibt es nicht (mm, cm, m, in, ft, deg oder rad)"));
+        }
+        return Some("Das ist kein gültiger Wert: eine Zahl eintippen, z. B. 12,5 oder 12,5 mm".into());
+    }
+    // a step dragged in the history to where it (or one after it) could not be computed:
+    // "moving Round to position 0 breaks Round (…)", "moving Box there breaks Round (…); …"
+    if m.starts_with("moving ") && m.contains(" breaks ") {
+        return Some("Dorthin lässt sich der Schritt nicht verschieben: Ein Schritt ließe sich dann nicht mehr berechnen".into());
     }
     // Drehen, Extrudieren … on a sketch of open lines only
     if m.contains("has no closed profiles") {
@@ -186,6 +215,13 @@ mod tests {
         );
         assert_eq!(de("both ends of the face are free: say which end the thread starts from (`from`, a point near that end)"), "Beide Enden sind offen: unter „Anfang“ eine Seite wählen");
         assert_eq!(de("something else"), "das geht so nicht");
+        assert_eq!(super::step_failed("something else"), "Lässt sich mit diesen Werten nicht berechnen");
+        let too_large = "the fillet is larger than the faces beside its edges allow; the largest radius that fits is 1.6 mm";
+        assert_eq!(super::step_failed(too_large), "Rundung zu groß für diese Kanten, höchstens 1,6 mm");
+        assert_eq!(de("moving Round to position 0 breaks Round (no edges)"), "Dorthin lässt sich der Schritt nicht verschieben: Ein Schritt ließe sich dann nicht mehr berechnen");
+        assert_eq!(de("expression: unexpected input in `30 mm40`"), "Das ist kein gültiger Wert: eine Zahl eintippen, z. B. 12,5 oder 12,5 mm");
+        assert_eq!(de("expression: unknown parameter `breite`"), "Den Parameter „breite“ gibt es nicht");
+        assert_eq!(de("expression: unknown unit `mmm` (mm, cm, m, in, ft, deg, rad or none)"), "Die Einheit „mmm“ gibt es nicht (mm, cm, m, in, ft, deg oder rad)");
         assert_eq!(de("there is no sketch to use (create one first)"), "Es gibt noch keine Skizze: zuerst eine zeichnen");
         assert_eq!(de("SMLib shell: operation: the offset is refused: the body built is not a manifold solid"), "So lässt sich das Gehäuse nicht bauen: eine kleinere Wandstärke probieren");
         assert_eq!(de("the revolve axis does not lie in the sketch plane"), "Die Achse liegt nicht in der Ebene der Skizze: eine Achse wählen, die in ihr liegt");

@@ -562,6 +562,11 @@ impl FormPlyApp {
         finish |= pressed.cancel;
         // done when it worked; when not (or while a computation still runs), the picks stay
         let done = apply && self.apply_op(&op);
+        if done {
+            // where "worked" so far means a computation was started: the tool comes back with
+            // its picks, should that fail
+            self.job_from_tool(&op);
+        }
         if done || finish {
             self.end_mode();
         }

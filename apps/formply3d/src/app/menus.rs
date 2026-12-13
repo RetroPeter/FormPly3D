@@ -4,11 +4,11 @@
 use super::bars::icon_atom;
 use super::*;
 
-/// A menu row: icon, text and, where there is one, its keyboard shortcut.
+/// A menu row: icon, text and, where there is one and a keyboard to type it on, its shortcut.
 fn row(ui: &mut egui::Ui, icon: Icon, text: &str, keys: &str) -> bool {
     let icon = icon_atom(icon, style::ICON);
     let button = egui::Button::new((icon, text)).min_size(egui::vec2(0.0, 34.0));
-    let button = if keys.is_empty() { button } else { button.shortcut_text(egui::RichText::new(crate::platform::keys(keys)).size(12.0).color(style::TEXT_DIM)) };
+    let button = if keys.is_empty() || !crate::platform::has_keyboard() { button } else { button.shortcut_text(egui::RichText::new(crate::platform::keys(keys)).size(12.0).color(style::TEXT_DIM)) };
     let clicked = ui.add(button).clicked();
     if clicked {
         ui.close();

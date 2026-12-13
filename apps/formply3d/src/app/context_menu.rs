@@ -190,7 +190,7 @@ impl FormPlyApp {
             }
             Pick::Delete => {
                 if let Some(b) = body {
-                    self.run("solid.remove", json!({ "bodies": [b] }), &tf!("{name} gelöscht · Strg+Z holt ihn zurück", "{name} deleted · Ctrl+Z brings it back"));
+                    self.run("solid.remove", json!({ "bodies": [b] }), &tf!("{name} gelöscht · Rückgängig holt ihn zurück", "{name} deleted · Undo brings it back"));
                 }
             }
             Pick::ShowAll => {

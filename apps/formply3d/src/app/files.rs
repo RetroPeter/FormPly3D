@@ -310,7 +310,8 @@ impl FormPlyApp {
                 .map(|p| p.to_string_lossy().to_string()),
         };
         if let Some(path) = path
-            && self.run("file.save", json!({ "path": path.clone() }), t!("Gespeichert", "Saved"))
+            // with the display mesh, so FormPly3D Vault can show the design turnable
+            && self.run("file.save", json!({ "path": path.clone(), "preview": true }), t!("Gespeichert", "Saved"))
         {
             self.prefs.add_recent(&path);
             self.sync.sync_now();

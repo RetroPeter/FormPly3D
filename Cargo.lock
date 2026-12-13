@@ -2100,7 +2100,7 @@ dependencies = [
 
 [[package]]
 name = "formply3d"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "eframe",
  "egui",
@@ -2126,7 +2126,7 @@ dependencies = [
 
 [[package]]
 name = "formply3d-android"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "android_logger",
  "formply3d",
@@ -2136,7 +2136,7 @@ dependencies = [
 
 [[package]]
 name = "formply3d-ios"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "formply3d",
  "log",
