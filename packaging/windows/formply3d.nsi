@@ -1,16 +1,16 @@
-; FormPly3D – Windows-Installer (NSIS, Unicode)
-; Installiert für alle Benutzer nach C:\Programme\FormPly3D (Administratorrechte nötig).
-; Frühere Installationen pro Benutzer (AppData bzw. Einträge von 1.0.0) werden dabei entfernt.
-; Startmenü-Eintrag, optional Desktop-Verknüpfung, Dateizuordnung für .formply,
-; Eintrag unter "Apps & Features" zum Deinstallieren.
-; Bauen: scripts/build-windows.sh (setzt VERSION und DIST).
+; FormPly3D – Windows installer (NSIS, Unicode)
+; Installs for all users into C:\Program Files\FormPly3D (needs administrator rights).
+; Earlier per-user installations (AppData, or the entries of 1.0.0) are removed on the way.
+; Start menu entry, optional desktop shortcut, file association for .formply,
+; entry under "Apps & Features" for uninstalling.
+; Build: scripts/build-windows.sh (sets VERSION and DIST).
 
 Unicode true
 !include "MUI2.nsh"
 !include "FileFunc.nsh"
 
 !ifndef VERSION
-  !define VERSION "1.0.6"
+  !define VERSION "1.0.7"
 !endif
 !ifndef DIST
   !define DIST "..\..\dist\windows"
@@ -36,7 +36,7 @@ VIAddVersionKey "ProductName" "${APP}"
 VIAddVersionKey "FileDescription" "${APP} Setup"
 VIAddVersionKey "FileVersion" "${VERSION}"
 VIAddVersionKey "ProductVersion" "${VERSION}"
-VIAddVersionKey "LegalCopyright" "© 2026 Peter Schäfer (Peter Klecks), GNU AGPL v3 oder später"
+VIAddVersionKey "LegalCopyright" "© 2026 Peter Schäfer (RetroPeter), GNU AGPL v3 oder später"
 
 !define MUI_ICON "..\..\branding\logo\formply3d.ico"
 !define MUI_UNICON "..\..\branding\logo\formply3d.ico"
@@ -115,7 +115,7 @@ Section "${APP} (erforderlich)" SecMain
   CreateShortcut "$SMPROGRAMS\${APP}\${APP}.lnk" "$INSTDIR\${EXE}"
   CreateShortcut "$SMPROGRAMS\${APP}\${APP} deinstallieren.lnk" "$INSTDIR\Uninstall.exe"
 
-  ; .formply öffnet FormPly3D (für alle Benutzer)
+  ; .formply opens FormPly3D (for all users)
   WriteRegStr HKLM "Software\Classes\.formply" "" "${PROGID}"
   WriteRegStr HKLM "Software\Classes\${PROGID}" "" "FormPly3D Design"
   WriteRegStr HKLM "Software\Classes\${PROGID}\DefaultIcon" "" "$INSTDIR\${EXE},0"
@@ -127,7 +127,7 @@ Section "${APP} (erforderlich)" SecMain
   WriteRegStr HKLM "Software\${APP}" "InstallDir" "$INSTDIR"
   WriteRegStr HKLM "${REGKEY}" "DisplayName" "${APP}"
   WriteRegStr HKLM "${REGKEY}" "DisplayVersion" "${VERSION}"
-  WriteRegStr HKLM "${REGKEY}" "Publisher" "Peter Schäfer (Peter Klecks)"
+  WriteRegStr HKLM "${REGKEY}" "Publisher" "Peter Schäfer (RetroPeter)"
   WriteRegStr HKLM "${REGKEY}" "DisplayIcon" "$INSTDIR\${EXE},0"
   WriteRegStr HKLM "${REGKEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKLM "${REGKEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
@@ -159,7 +159,7 @@ Section "Uninstall"
   Delete "$SMPROGRAMS\${APP}\${APP} deinstallieren.lnk"
   RMDir "$SMPROGRAMS\${APP}"
   Delete "$DESKTOP\${APP}.lnk"
-  ; nur die eigene Zuordnung entfernen; Designs und Einstellungen des Benutzers bleiben
+  ; remove only our own association; the user's designs and settings stay
   ReadRegStr $0 HKLM "Software\Classes\.formply" ""
   StrCmp $0 "${PROGID}" 0 +2
     DeleteRegKey HKLM "Software\Classes\.formply"

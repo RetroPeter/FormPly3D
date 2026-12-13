@@ -65,8 +65,8 @@ pub fn rails(ctx: &egui::Context) -> (f32, f32) {
             let id = egui::Id::unique(n);
             m.areas().visible_last_frame(&egui::LayerId::new(egui::Order::Middle, id)).then(|| m.area_rect(id)).flatten()
         };
-        let left = ["rail-top", "tools", "tools-sketch", "history", "undo"].iter().filter_map(|n| rect(n)).map(|r| r.right()).fold(screen.left() + 68.0, f32::max);
-        let right = ["viewrail", "viewrail-mid", "bodies"].iter().filter_map(|n| rect(n)).map(|r| r.left()).fold(screen.right() - 68.0, f32::min);
+        let left = ["rail-top", "tools", "tools-sketch", "tools-group", "history", "undo"].iter().filter_map(|n| rect(n)).map(|r| r.right()).fold(screen.left() + 68.0, f32::max);
+        let right = ["viewrail", "viewrail-mid", "viewrail-constraints", "bodies"].iter().filter_map(|n| rect(n)).map(|r| r.left()).fold(screen.right() - 68.0, f32::min);
         (left, right)
     })
 }
@@ -148,6 +148,9 @@ fn button_row(ui: &mut egui::Ui, id: egui::Id, buttons: BarButtons) -> Pressed {
     let width = ui.ctx().data(|d| d.get_temp::<f32>(id)).unwrap_or(0.0);
     // the middle of what the bar shows above: the row of picks and values
     let above = ui.min_rect().width();
+    // a grey line across that row, like the upright one between its parts
+    let (line, _) = ui.allocate_exact_size(egui::vec2(above, 1.0), egui::Sense::hover());
+    ui.painter().hline(line.x_range(), line.center().y, ui.visuals().widgets.noninteractive.bg_stroke);
     let row = ui.horizontal(|ui| {
         ui.add_space(((above - width) / 2.0).max(0.0));
         let start = ui.cursor().left();

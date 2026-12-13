@@ -225,7 +225,7 @@ impl FormPlyApp {
 
     /// How far right the left rail stands: beside the Verlauf card while it is open.
     fn rail_x(&self) -> f32 {
-        if self.show_history { EDGE + SIDE_CARD + 10.0 } else { EDGE }
+        if self.prefs.history_open { EDGE + SIDE_CARD + 10.0 } else { EDGE }
     }
 
     /// Top left: the lockup, which opens the Projekt menu, and Verlauf (the steps, beside the
@@ -253,8 +253,8 @@ impl FormPlyApp {
             p.add(egui::Shape::line(vec![c + egui::vec2(-4.0, -2.0), c + egui::vec2(0.0, 2.0), c + egui::vec2(4.0, -2.0)], egui::Stroke::new(2.0, style::TEXT_DIM)));
             let lockup = lockup.on_hover_text(t!("Projekt: Neu, Öffnen, Zuletzt, Einstellungen …", "Project: new, open, recent, settings …"));
             egui::Popup::menu(&lockup).align(egui::RectAlign::BOTTOM_START).gap(6.0).show(|ui| self.project_menu(ui));
-            if self.rail_button(ui, Side::Left, Icon::Recent, t!("Verlauf", "History"), None, self.show_history, t!("Die Schritte des Designs, zum Ändern", "The design's steps, to change them")).clicked() {
-                self.show_history = !self.show_history;
+            if self.rail_button(ui, Side::Left, Icon::Recent, t!("Verlauf", "History"), None, self.prefs.history_open, t!("Die Schritte des Designs, zum Ändern", "The design's steps, to change them")).clicked() {
+                self.show_history(!self.prefs.history_open);
             }
         });
         egui::Area::new(egui::Id::unique("undo")).anchor(egui::Align2::LEFT_BOTTOM, [x, -EDGE]).show(ctx, |ui| {
@@ -270,7 +270,7 @@ impl FormPlyApp {
                 });
             });
         });
-        if self.show_history {
+        if self.prefs.history_open {
             let floor = ctx.content_rect().bottom() - EDGE;
             self.history_card(ctx, CardAt { left: true, top: EDGE, floor });
         }
@@ -280,11 +280,14 @@ impl FormPlyApp {
     /// of the sketch and Fertig.
     pub(super) fn tool_rail(&mut self, ctx: &egui::Context) {
         let x = self.rail_x();
+        // under the lockup and the Verlauf button, above undo
+        let screen = ctx.content_rect();
+        let top = ctx.memory(|m| m.area_rect(egui::Id::unique("rail-top"))).map_or(BELOW_LOCKUP, |r| r.bottom() + 12.0);
         if self.sketching() {
-            // below the lockup, above undo; Fertig first
-            let room = ctx.content_rect().height() - BELOW_LOCKUP - 72.0;
+            // Fertig first
+            let room = screen.bottom() - top - 72.0;
             let entries: Vec<RailEntry> = [RailEntry::Done, RailEntry::Discard].into_iter().chain(DRAW_TOOLS.iter().map(|&t| RailEntry::Draw(t))).collect();
-            egui::Area::new(egui::Id::unique("tools-sketch")).anchor(egui::Align2::LEFT_TOP, [x, BELOW_LOCKUP]).show(ctx, |ui| {
+            egui::Area::new(egui::Id::unique("tools-sketch")).anchor(egui::Align2::LEFT_TOP, [x, top]).show(ctx, |ui| {
                 self.fitted_rail(ui, Side::Left, room, &entries);
             });
             return;
@@ -294,9 +297,7 @@ impl FormPlyApp {
             && let Some((_, _, name)) = Group::RAIL.into_iter().find(|(g, ..)| *g == group)
         {
             // in the middle of the left edge, where the groups stand; a long one moves off the
-            // middle as far as it must to stay between Elemente and undo
-            let screen = ctx.content_rect();
-            let top = ctx.memory(|m| m.area_rect(egui::Id::unique("rail-top"))).map_or(BELOW_LOCKUP, |r| r.bottom() + 12.0);
+            // middle as far as it must to stay between Verlauf and undo
             let between = egui::Rect::from_x_y_ranges(screen.x_range(), top..=screen.bottom() - 72.0);
             let entries: Vec<RailEntry> = std::iter::once(RailEntry::Back(name.get())).chain(tools_in(group).map(|(_, t)| RailEntry::Tool(t))).collect();
             egui::Area::new(egui::Id::unique("tools-group")).anchor(egui::Align2::LEFT_CENTER, [x, 0.0]).constrain_to(between).show(ctx, |ui| {
@@ -561,7 +562,15 @@ impl FormPlyApp {
             let lift = bar_top.map_or(8.0, |top| ctx.content_rect().bottom() - top + 6.0);
             egui::Area::new(egui::Id::unique("message")).anchor(egui::Align2::CENTER_BOTTOM, [0.0, -lift]).interactable(false).show(ctx, |ui| {
                 style::pill().inner_margin(egui::Margin::symmetric(12, 3)).show(ui, |ui| {
-                    ui.add(egui::Label::new(egui::RichText::new(crate::platform::keys(msg)).size(12.0).color(if *err { style::ACCENT } else { style::OK })).extend());
+                    // a tick or a warning before it, so success and error tell apart without their
+                    // colour (red and green look alike to many)
+                    let (icon, color) = if *err { (Icon::Warning, style::ACCENT) } else { (Icon::Done, style::OK) };
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 5.0;
+                        let (r, _) = ui.allocate_exact_size(egui::vec2(14.0, 14.0), egui::Sense::hover());
+                        icons::paint(ui.painter(), r, icon, color);
+                        ui.add(egui::Label::new(egui::RichText::new(crate::platform::keys(msg)).size(12.0).color(color)).extend());
+                    });
                 });
             });
         }

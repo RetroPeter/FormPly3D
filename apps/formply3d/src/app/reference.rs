@@ -191,7 +191,9 @@ impl FormPlyApp {
         let mut face: Option<StandardView> = None;
         let mut cancel = false;
         let mut open = true;
-        egui::Window::new(t!("Referenzbild", "Reference picture")).id(egui::Id::unique("reference_window")).open(&mut open).collapsible(false).resizable(false).anchor(egui::Align2::LEFT_TOP, [176.0, 80.0]).show(ctx, |ui| {
+        // to the right of the left rail and the Verlauf card, which now sits there
+        let left = style::rails(ctx).0 + 12.0;
+        egui::Window::new(t!("Referenzbild", "Reference picture")).id(egui::Id::unique("reference_window")).open(&mut open).collapsible(false).resizable(false).anchor(egui::Align2::LEFT_TOP, [left, 80.0]).show(ctx, |ui| {
             ui.set_width(270.0);
             style::dim(ui, &c.name);
             ui.add_space(4.0);
@@ -266,12 +268,12 @@ impl FormPlyApp {
                         ui.horizontal(|ui| {
                             if pts.len() == 2 {
                                 super::keypad::number_drag(ui, true, length(mm, "").speed(0.1).range(0.1..=100_000.0));
-                                if style::main_button(ui, t!("Übernehmen", "Apply"), *mm > 0.0) {
-                                    action = Some(("canvas.calibrate", json!({ "canvas": c.id, "a": pts[0], "b": pts[1], "distance": *mm }), tf!("Maßstab gesetzt: die Strecke ist {} lang", "Scale set: the stretch is {} long", fmt_mm(*mm))));
-                                }
                             }
                             if ui.button(t!("Abbrechen", "Cancel")).clicked() {
                                 cancel = true;
+                            }
+                            if pts.len() == 2 && style::main_button(ui, t!("Übernehmen", "Apply"), *mm > 0.0) {
+                                action = Some(("canvas.calibrate", json!({ "canvas": c.id, "a": pts[0], "b": pts[1], "distance": *mm }), tf!("Maßstab gesetzt: die Strecke ist {} lang", "Scale set: the stretch is {} long", fmt_mm(*mm))));
                             }
                         });
                     });

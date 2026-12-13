@@ -1,4 +1,4 @@
-//! Stift und Finger: on a touch screen a finger hides the spot it taps, so in a sketch a finger's
+//! Pen and finger: on a touch screen a finger hides the spot it taps, so in a sketch a finger's
 //! tap only proposes a point (shown with a cross and the shape so far); a second tap on it, or
 //! “Setzen”, places it, a tap elsewhere moves it. A stylus (Apple Pencil) and a mouse place points
 //! at once. The setting is in the settings window (on by default on the iPad).
@@ -115,8 +115,8 @@ impl FormPlyApp {
         egui::Area::new(egui::Id::unique("finger_point_bar")).order(egui::Order::Foreground).fixed_pos(at + egui::vec2(26.0, -54.0)).constrain(true).show(ctx, |ui| {
             style::pill().inner_margin(egui::Margin::symmetric(8, 4)).show(ui, |ui| {
                 ui.horizontal(|ui| {
-                    place = style::main_button(ui, t!("Setzen", "Place"), true);
                     drop = ui.button(t!("Verwerfen", "Discard")).clicked();
+                    place = style::main_button(ui, t!("Setzen", "Place"), true);
                 });
             });
         });

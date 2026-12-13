@@ -9,6 +9,9 @@ pub(super) struct InputEdit {
     label: String,
     param: String,
     value: String,
+    /// The kernel's unit of the input ("mm", "deg", or "" for a count): decides what a bare
+    /// number typed gets appended, so an angle or a count keeps no length unit.
+    unit: String,
     /// The design parameter the input refers to (its expression is just that name):
     /// editing then changes the parameter, so every feature using it follows.
     linked: Option<(String, String)>,
@@ -145,7 +148,7 @@ impl FormPlyApp {
                                 }
                                 if e.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
                                     let target = input.linked.as_ref().map_or(input.param.clone(), |(n, _)| n.clone());
-                                    action = Some(("parameters.change", json!({ "name": target, "expression": with_unit(&input.value) }), tf!("{} geändert", "{} changed", input.label)));
+                                    action = Some(("parameters.change", json!({ "name": target, "expression": with_param_unit(&input.value, &input.unit) }), tf!("{} geändert", "{} changed", input.label)));
                                 }
                             });
                         }
@@ -200,6 +203,14 @@ impl FormPlyApp {
         });
     }
 
+    /// Opens or closes the Verlauf card, kept for the next start.
+    pub(super) fn show_history(&mut self, open: bool) {
+        if self.prefs.history_open != open {
+            self.prefs.history_open = open;
+            self.prefs.save();
+        }
+    }
+
     /// The step that made the face at `at` on screen (a face's name begins with its step's id),
     /// when that step is changed in the Verlauf rather than by pulling the face: a round, a
     /// bevel, embossed text, a hole, a thread …
@@ -211,7 +222,9 @@ impl FormPlyApp {
         let id: u64 = name.strip_prefix('F')?.split(':').next()?.parse().ok()?;
         let doc = self.session.design();
         let kind = &doc.features.iter().find(|f| f.id == id)?.kind;
-        matches!(kind, K::Fillet { .. } | K::Chamfer { .. } | K::Emboss { .. } | K::Hole { .. } | K::Thread { .. } | K::Shell { .. } | K::Draft { .. } | K::Rib { .. } | K::Boss { .. } | K::Lip { .. }).then_some(id)
+        // only the steps one changes rather than pulls: a tap on a round, a bevel or embossed
+        // text opens its step. The faces of a shell, a hole, a rib … stay free for pulling.
+        matches!(kind, K::Fillet { .. } | K::Chamfer { .. } | K::Emboss { .. }).then_some(id)
     }
 
     /// The history step that made a body.
@@ -303,7 +316,7 @@ impl FormPlyApp {
                         let expr = i["expression"].as_str().unwrap_or_default().to_string();
                         let linked = is_name(&expr).then(|| param_value(&expr).map(|v| (expr.clone(), v))).flatten();
                         let value = linked.as_ref().map_or(expr, |(_, v)| v.clone());
-                        Some(InputEdit { label: input_label(i["label"].as_str()?), param: i["param"].as_str()?.to_string(), value, linked })
+                        Some(InputEdit { label: input_label(i["label"].as_str()?), param: i["param"].as_str()?.to_string(), value, unit: i["unit"].as_str().unwrap_or_default().to_string(), linked })
                     })
                     .collect()
             })

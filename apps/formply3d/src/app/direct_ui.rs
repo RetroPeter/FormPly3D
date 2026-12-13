@@ -659,7 +659,7 @@ impl FormPlyApp {
             self.view.clicked_at = None;
             *clicked = None;
             self.selected_feature = Some(step);
-            self.show_history = true;
+            self.show_history(true);
             return;
         }
         // a tap picks (or re-picks) the target

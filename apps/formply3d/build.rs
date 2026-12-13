@@ -14,8 +14,8 @@ fn main() {
     res.set_icon("../../branding/logo/formply3d.ico")
         .set("ProductName", "FormPly3D")
         .set("FileDescription", "FormPly3D – parametrische 3D-CAD-App")
-        .set("CompanyName", "Peter Schäfer (Peter Klecks)")
-        .set("LegalCopyright", "© 2026 Peter Schäfer (Peter Klecks), GNU AGPL v3 oder später")
+        .set("CompanyName", "Peter Schäfer (RetroPeter)")
+        .set("LegalCopyright", "© 2026 Peter Schäfer (RetroPeter), GNU AGPL v3 oder später")
         .set("OriginalFilename", "FormPly3D.exe");
     if let Err(e) = res.compile() {
         println!("cargo:warning=Windows-Ressourcen nicht eingebunden: {e}");

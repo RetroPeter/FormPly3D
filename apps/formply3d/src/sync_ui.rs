@@ -9,6 +9,7 @@ use std::sync::{Arc, Mutex};
 
 pub use formply_sync::session::Phase;
 
+use crate::app::Btn;
 use crate::icons::{self, Icon};
 use crate::style;
 
@@ -160,7 +161,7 @@ impl SyncPanel {
         if !*open {
             return;
         }
-        egui::Window::new("Sync").open(open).collapsible(false).resizable(false).default_width(420.0).anchor(egui::Align2::CENTER_TOP, [0.0, 80.0]).show(ctx, |ui| {
+        egui::Window::new("Sync").open(open).collapsible(false).resizable(false).default_width(420.0).anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| {
             ui.set_width(420.0);
             if self.worker.as_ref().is_some_and(|w| !w.running()) {
                 self.worker = None; // ended (sign-in failed): show the form again
@@ -190,14 +191,16 @@ impl SyncPanel {
                 if self.settings.account.remember && !self.vault_ok {
                     ui.label(egui::RichText::new(t!("Hinweis: Die Passphrase konnte nicht im Schlüsselbund gespeichert werden. Nach einem Neustart fragt die App erneut.", "Note: the passphrase could not be stored in the keychain. After a restart the app asks again.")).size(11.5).color(style::TEXT_DIM));
                 }
-                ui.add_space(6.0);
-                match crate::app::centered_buttons(ui, &[(t!("Jetzt abgleichen", "Sync now"), true), (t!("Pausieren", "Pause"), false), (t!("Abmelden", "Sign out"), false)]) {
-                    Some(0) => self.sync_now(),
+                ui.add_space(4.0);
+                ui.separator();
+                ui.add_space(4.0);
+                match crate::app::centered_buttons(ui, &[Btn::Plain(t!("Abmelden", "Sign out")), Btn::Plain(t!("Pausieren", "Pause")), Btn::Main(t!("Jetzt abgleichen", "Sync now"), true)]) {
+                    Some(0) => self.sign_out(),
                     Some(1) => {
                         self.worker = None;
                         self.set(Phase::Off, t!("Pausiert", "Paused"));
                     }
-                    Some(_) => self.sign_out(),
+                    Some(_) => self.sync_now(),
                     None => {}
                 }
                 if let Some((gone, tracked)) = self.status.lock().ok().and_then(|s| s.mass_delete) {
@@ -265,16 +268,16 @@ impl SyncPanel {
                     .color(style::TEXT_DIM),
             );
             ui.add_space(6.0);
-            ui.horizontal(|ui| {
+            {
                 let ready = !self.settings.account.server.trim().is_empty() && !self.settings.account.user.trim().is_empty() && !self.passphrase.is_empty() && (signed_in || !self.password.is_empty());
                 let label = if signed_in { t!("Entsperren und abgleichen", "Unlock and sync") } else { t!("Verbinden", "Join") };
-                if style::main_button(ui, label, ready) {
-                    self.start(true);
+                let buttons: &[Btn] = if signed_in { &[Btn::Plain(t!("Abmelden", "Sign out")), Btn::Main(label, ready)] } else { &[Btn::Main(label, ready)] };
+                match crate::app::centered_buttons(ui, buttons) {
+                    Some(i) if i + 1 == buttons.len() => self.start(true),
+                    Some(_) => self.sign_out(),
+                    None => {}
                 }
-                if signed_in && ui.button(t!("Abmelden", "Sign out")).clicked() {
-                    self.sign_out();
-                }
-            });
+            }
         });
     }
 
@@ -299,16 +302,15 @@ impl SyncPanel {
             ui.add_space(4.0);
             ui.add(egui::Label::new(egui::RichText::new(offer.grouped()).monospace().size(12.0)).wrap());
             ui.add_space(6.0);
-            ui.horizontal(|ui| {
-                if style::main_button(ui, t!("Stimmt überein: vertrauen und verbinden", "It matches: trust and connect"), true) {
+            match crate::app::centered_buttons(ui, &[Btn::Plain(t!("Abbrechen", "Cancel")), Btn::Main(t!("Stimmt überein: vertrauen und verbinden", "It matches: trust and connect"), true)]) {
+                Some(0) => self.clear_offer(),
+                Some(_) => {
                     self.settings.account.pin = offer.pin.clone();
                     self.clear_offer();
                     self.start(true);
                 }
-                if ui.button(t!("Abbrechen", "Cancel")).clicked() {
-                    self.clear_offer();
-                }
-            });
+                None => {}
+            }
         });
     }
 
@@ -326,14 +328,11 @@ impl SyncPanel {
             );
             ui.add_space(6.0);
             let Some(w) = &self.worker else { return };
-            ui.horizontal(|ui| {
-                if style::main_button(ui, t!("Vom Server zurückholen", "Bring back from the server"), true) {
-                    w.restore_gone();
-                }
-                if ui.button(t!("Trotzdem löschen", "Delete anyway")).clicked() {
-                    w.delete_many();
-                }
-            });
+            match crate::app::centered_buttons(ui, &[Btn::Plain(t!("Trotzdem löschen", "Delete anyway")), Btn::Main(t!("Vom Server zurückholen", "Bring back from the server"), true)]) {
+                Some(0) => w.delete_many(),
+                Some(_) => w.restore_gone(),
+                None => {}
+            }
         });
     }
 

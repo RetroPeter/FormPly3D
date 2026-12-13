@@ -2,6 +2,12 @@ plugins {
     id "com.android.application"
 }
 
+// Release signing: set FORMPLY_KEYSTORE (and the three passwords/alias below) as CI secrets or in
+// ~/.gradle/gradle.properties / -P flags to sign the release with a stable key, so an update
+// installs over an earlier version instead of needing an uninstall (which drops local designs).
+// Without them the build falls back to the debug key, exactly as before.
+def releaseKeystore = System.getenv("FORMPLY_KEYSTORE") ?: findProperty("formply.keystore")
+
 android {
     namespace "de.formply3d.app"
     compileSdk 35
@@ -11,17 +17,28 @@ android {
         // Android 11: the keyboard's height comes from the window insets
         minSdk 30
         targetSdk 35
-        versionCode 111
-        versionName "1.0.6"
+        versionCode 112
+        versionName "1.0.7"
         ndk {
             abiFilters "arm64-v8a"
         }
     }
 
-    buildTypes {
-        // the beta is signed with the debug key: installed by hand, not through a store
+    signingConfigs {
         release {
-            signingConfig signingConfigs.debug
+            if (releaseKeystore) {
+                storeFile file(releaseKeystore)
+                storePassword System.getenv("FORMPLY_KEYSTORE_PASSWORD") ?: findProperty("formply.keystore.password")
+                keyAlias System.getenv("FORMPLY_KEY_ALIAS") ?: findProperty("formply.key.alias")
+                keyPassword System.getenv("FORMPLY_KEY_PASSWORD") ?: findProperty("formply.key.password")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            // a stable release key when one is provided, else the debug key (hand-installed beta)
+            signingConfig releaseKeystore ? signingConfigs.release : signingConfigs.debug
             minifyEnabled false
         }
     }

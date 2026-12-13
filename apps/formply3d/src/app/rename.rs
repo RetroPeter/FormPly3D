@@ -76,8 +76,8 @@ impl FormPlyApp {
                     if field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
                         done = true;
                     }
-                    done |= style::main_button(ui, t!("Fertig", "Done"), true);
                     cancel |= ui.button(t!("Abbrechen", "Cancel")).clicked();
+                    done |= style::main_button(ui, t!("Fertig", "Done"), true);
                 });
                 // why the name was refused, right under it
                 if let Some((msg, can_replace)) = &error {

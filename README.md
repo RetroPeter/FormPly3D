@@ -72,8 +72,11 @@ im Benutzerordner (AppData) räumt er dabei ab. Entfernen lässt sich FormPly3D 
 Features“. Der Installer ist nicht signiert: Zeigt Windows „Der Computer wurde durch Windows
 geschützt“, über „Weitere Informationen“ → „Trotzdem ausführen“ starten.
 
-**Mac:** Die App wird auf dem Mac selbst gebaut (Apple-Chip oder Intel, ab macOS 11), siehe
-„Selbst bauen“. Zwei Finger auf dem Trackpad verschieben die Ansicht, Zusammenziehen zoomt.
+**Mac:** Unter [Releases](https://github.com/RetroPeter/FormPly3D/releases) liegt
+`FormPly3D-<Version>-macOS.dmg` (Apple-Chip und Intel, ab macOS 11). DMG öffnen und FormPly3D in
+„Programme“ ziehen. Beim ersten Start fragt macOS nach, weil die App nicht bei Apple notarisiert
+ist: Rechtsklick auf die App › Öffnen. Zwei Finger auf dem Trackpad verschieben die Ansicht,
+Zusammenziehen zoomt.
 
 **iPad / iPhone:** Die App wird auf einem Mac mit Xcode gebaut und mit der eigenen Apple-ID
 signiert, Schritt für Schritt in [`BAUEN-iPad.md`](BAUEN-iPad.md).
@@ -94,6 +97,11 @@ und die Statusseite im Browser.
 - Abgeglichen werden nur Dateien, die FormPly3D öffnet. Bilder, PDFs und Archive im Ordner
   bleiben auf dem Gerät.
 - Ändern zwei Geräte dieselbe Datei gleichzeitig, bleiben beide Fassungen erhalten (Konfliktkopie).
+- Gelöschte Designs bleiben 60 Tage im Papierkorb des Servers und lassen sich in seiner
+  Weboberfläche wiederherstellen (ab FormPly3D Sync 1.0.7).
+- Ist der Server gerade nicht erreichbar, versucht FormPly3D es von selbst wieder, erst nach
+  5 Sekunden, dann in wachsenden Abständen bis zu 5 Minuten. „Jetzt abgleichen“ versucht es
+  sofort.
 - **Kanäle:** FormPly3D gleicht nur seinen eigenen Kanal `design` ab. Ab FormPly3D Sync 1.0
   teilen sich mehrere Apps ein Konto (z. B. FormPly3D Vault mit dem Kanal `vault`): gleicher
   Server, gleiche Anmeldung, gleiche Sync-Passphrase, aber getrennte Daten. Der Kanal steht
@@ -188,7 +196,7 @@ unterstützen willst, freue ich mich über einen Kaffee.
 
 ## Lizenz
 
-© 2026 Peter Schäfer (Peter Klecks) · [www.FormPly3D.de](https://www.FormPly3D.de) · [www.PeterKlecks.de](https://www.PeterKlecks.de)
+© 2026 Peter Schäfer (RetroPeter) · [www.FormPly3D.de](https://www.FormPly3D.de) · [www.RetroPeter.de](https://www.RetroPeter.de)
 
 FormPly3D ist freie Software unter der
 [GNU Affero General Public License v3.0 oder später](LICENSE) (AGPL-3.0-or-later).

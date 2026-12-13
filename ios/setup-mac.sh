@@ -1,12 +1,12 @@
 #!/bin/bash
-# Richtet den Mac einmal für FormPly3D (iPad) ein und baut die App.
-#   Im Terminal:  bash ~/Desktop/formply/ios/setup-mac.sh
-# Das Skript darf beliebig oft laufen: Was schon da ist, überspringt es.
+# Sets up the Mac once for FormPly3D (iPad) and builds the app.
+#   In the terminal:  bash ~/Desktop/formply/ios/setup-mac.sh
+# The script may run as often as you like: it skips what is already there.
 set -euo pipefail
 cd "$(dirname "$0")"
 IOS="$(pwd)"
 ROOT="$(cd .. && pwd)"
-# alles zusätzlich in build.log, damit sich ein Fehler nachlesen lässt
+# everything goes to build.log as well, so an error can be looked up
 exec > >(tee "$IOS/build.log") 2>&1
 step() { printf '\n\033[1;31m== %s\033[0m\n' "$1"; }
 export PATH="$HOME/.cargo/bin:$PATH"
@@ -32,7 +32,7 @@ fi
 cd "$ROOT"
 # FormPly3D-Core (fehlt im ZIP-Download von GitHub)
 bash scripts/fetch-core.sh
-# die Rust-Version aus rust-toolchain.toml, dazu die Ziele iPad und Simulator
+# the Rust version from rust-toolchain.toml, plus the iPad and simulator targets
 rustup toolchain install
 rustup target add aarch64-apple-ios x86_64-apple-ios
 cargo --version

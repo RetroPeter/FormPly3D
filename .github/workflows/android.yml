@@ -1,9 +1,13 @@
 name: Android-Build
 
-# Nur auf Knopfdruck (Actions > Android-Build > Run workflow), damit Pushes keine
-# Build-Minuten verbrauchen. Baut die Beta-APK für Android-Handys und -Tablets (arm64).
+# Only on request (Actions > Android-Build > Run workflow), so pushes use no build
+# minutes. Builds the beta APK for Android phones and tablets (arm64).
 on:
   workflow_dispatch:
+
+# only reads the code; the build is handed over as an artifact
+permissions:
+  contents: read
 
 jobs:
   android:
@@ -33,8 +37,25 @@ jobs:
           gradle-version: "8.14.3"
 
       - name: APK bauen
-        # das NDK des Runners (seine Variablen stehen nur der Shell zur Verfügung, nicht `env.`)
-        run: ANDROID_NDK_HOME="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_ROOT}" scripts/build-android.sh release
+        env:
+          FORMPLY_KEYSTORE_BASE64: ${{ secrets.FORMPLY_KEYSTORE_BASE64 }}
+          FORMPLY_KEYSTORE_PASSWORD: ${{ secrets.FORMPLY_KEYSTORE_PASSWORD }}
+          FORMPLY_KEY_ALIAS: ${{ secrets.FORMPLY_KEY_ALIAS }}
+          FORMPLY_KEY_PASSWORD: ${{ secrets.FORMPLY_KEY_PASSWORD }}
+        run: |
+          # the release key, where the repository has one: an update then installs over the
+          # version before it. Without it (a fork) the build is signed with the debug key.
+          if [ -n "$FORMPLY_KEYSTORE_BASE64" ]; then
+            export FORMPLY_KEYSTORE="$RUNNER_TEMP/formply3d-release.jks"
+            printf '%s' "$FORMPLY_KEYSTORE_BASE64" | base64 -d > "$FORMPLY_KEYSTORE"
+          fi
+          # the runner's NDK (its variables are only available to the shell, not to `env.`)
+          ANDROID_NDK_HOME="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_ROOT}" scripts/build-android.sh release
+
+      - name: Signatur der APK
+        run: |
+          apksigner="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)"
+          "$apksigner" verify --print-certs dist/android/FormPly3D.apk | grep -E 'certificate (DN|SHA-256)' || true
 
       - uses: actions/upload-artifact@v6
         with:

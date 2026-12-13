@@ -41,14 +41,14 @@ mod art;
 mod templates;
 mod tips;
 use mode::{FaceMode, Mode};
-use format::{ago, feature_name, fmt_mm, parse_mm, plural, shape_label, step_label, with_deg, with_unit};
+use format::{ago, feature_name, fmt_mm, parse_mm, plural, shape_label, step_label, with_deg, with_param_unit, with_unit};
 #[cfg(test)]
 pub(crate) use history::delete_shape_commands;
 use history::InputEdit;
 use sketch::dist;
 use files::{Replace, recoverable};
 use windows::combo;
-pub(crate) use windows::centered_buttons;
+pub(crate) use windows::{Btn, centered_buttons};
 use ops::{OPERATIONS, Op};
 use crate::i18n::Text;
 use direct_ui::{Gesture, MoveSel, Push};
@@ -184,9 +184,8 @@ pub struct FormPlyApp {
     values: ops::OpValues,
     status: (String, bool),
     history: Vec<String>,
-    /// Verlauf (left) and Elemente (right) shown.
+    /// Elemente (right) shown; whether Verlauf (left) is, is kept in the prefs.
     show_bodies: bool,
-    show_history: bool,
     /// The Projekte page in place of the view (projects.rs).
     start_page: bool,
     /// Draw another frame (panels size themselves from the previous one).
@@ -364,7 +363,6 @@ impl FormPlyApp {
             status: (t!("Willkommen bei FormPly3D", "Welcome to FormPly3D").into(), false),
             history: Vec::new(),
             show_bodies: false,
-            show_history: !crate::platform::MOBILE,
             start_page: false,
             repaint: 3,
             trim_at: None,
@@ -741,10 +739,13 @@ impl eframe::App for FormPlyApp {
                 i.key_pressed(egui::Key::Escape),
             )
         });
-        if undo {
+        // while a text field has the keyboard, Rückgängig/Wiederholen belong to that field, not
+        // to the model
+        let typing = ctx.egui_wants_keyboard_input();
+        if undo && !typing {
             self.run("edit.undo", json!({}), t!("Rückgängig", "Undo"));
         }
-        if redo {
+        if redo && !typing {
             self.run("edit.redo", json!({}), t!("Wiederholt", "Redone"));
         }
         if save {
@@ -757,7 +758,6 @@ impl eframe::App for FormPlyApp {
         if ctx.input(|i| i.key_pressed(egui::Key::F3)) {
             self.show_perf = !self.show_perf;
         }
-        let typing = ctx.egui_wants_keyboard_input();
         if new {
             self.replace(Replace::New);
         }

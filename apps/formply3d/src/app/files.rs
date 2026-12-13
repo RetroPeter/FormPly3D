@@ -196,8 +196,12 @@ impl FormPlyApp {
 
     /// Carries out a replacement of the open design, asking first when it has unsaved changes.
     pub(super) fn replace(&mut self, what: Replace) {
-        if self.session.is_dirty() && self.confirm.is_none() {
-            self.confirm = Some(what);
+        // while there are unsaved changes, always stop at the dialog: a second trigger (Strg+N
+        // held down, a file dropped into the window) must not get past the open question
+        if self.session.is_dirty() {
+            if self.confirm.is_none() {
+                self.confirm = Some(what);
+            }
             return;
         }
         self.confirm = None;

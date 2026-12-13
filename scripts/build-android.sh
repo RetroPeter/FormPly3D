@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Baut FormPly3D für Android als APK (dist/android/FormPly3D.apk).
-# Braucht: Rust mit dem Ziel aarch64-linux-android, cargo-ndk, das Android-NDK (ANDROID_NDK_HOME),
-# das Android-SDK (ANDROID_HOME) mit Plattform 35, Java 17 und Gradle (siehe BAUEN-Android.md).
+# Builds FormPly3D for Android as an APK (dist/android/FormPly3D.apk).
+# Needs: Rust with the target aarch64-linux-android, cargo-ndk, the Android NDK (ANDROID_NDK_HOME),
+# the Android SDK (ANDROID_HOME) with platform 35, Java 17 and Gradle (see BAUEN-Android.md).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

@@ -1,20 +1,20 @@
-# FormPly3D – Rust-Workspace der Desktop-App.
-# Der CAD-Kern liegt als Git-Submodul unter third_party/.
+# FormPly3D – the Rust workspace of the desktop app.
+# The CAD core is a Git submodule under third_party/.
 [workspace]
 resolver = "3"
 members = ["apps/formply3d", "apps/formply3d-ios", "apps/formply3d-android"]
 exclude = ["third_party", "server"]
 
 [workspace.package]
-version = "1.0.6"
+version = "1.0.7"
 edition = "2024"
 license = "AGPL-3.0-or-later"
 rust-version = "1.95"
-authors = ["Peter Schäfer (Peter Klecks)"]
+authors = ["Peter Schäfer (RetroPeter)"]
 repository = "https://github.com/RetroPeter/FormPly3D"
 
-# Das angepasste egui/winit aus FormPly3D-Core. Ohne diese Patches passen die Viewport-Callbacks
-# des Kerns nicht zu egui-wgpu.
+# The adapted egui/winit from FormPly3D-Core. Without these patches the core's viewport
+# callbacks do not fit egui-wgpu.
 [patch.crates-io]
 ecolor = { path = "third_party/core/vendor/egui/crates/ecolor" }
 eframe = { path = "third_party/core/vendor/egui/crates/eframe" }
@@ -35,7 +35,7 @@ debug = false
 opt-level = 1
 debug = "line-tables-only"
 
-# Für Rechner mit wenig RAM (CI, Cloud-Builds): leicht optimiert, ohne LTO.
+# For machines with little RAM (CI, cloud builds): lightly optimised, without LTO.
 [profile.ci]
 inherits = "dev"
 opt-level = 1

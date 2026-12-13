@@ -27,7 +27,7 @@ impl FormPlyApp {
                 if self.view.face_at(at).is_some() {
                     self.move_body_at(at);
                     // the history shows the step that made it
-                    self.show_history = true;
+                    self.show_history(true);
                 } else {
                     self.view.fit(&self.session);
                     ctx.request_repaint();

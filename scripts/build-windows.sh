@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Baut FormPly3D.exe und den Installer FormPly3D-Setup-<Version>.exe.
-# Läuft unter Linux (Cross-Compile mit MinGW) und unter Windows (Git Bash, MSVC oder GNU).
-# Voraussetzungen unter Linux:
+# Builds FormPly3D.exe and the installer FormPly3D-Setup-<Version>.exe.
+# Runs under Linux (cross-compiling with MinGW) and under Windows (Git Bash, MSVC or GNU).
+# Requirements under Linux:
 #   rustup target add x86_64-pc-windows-gnu
 #   sudo apt install mingw-w64 nsis
-# Option: PROFILE=ci für Rechner mit wenig Arbeitsspeicher (ohne LTO).
+# Option: PROFILE=ci for machines with little memory (without LTO).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PROFILE="${PROFILE:-release}"

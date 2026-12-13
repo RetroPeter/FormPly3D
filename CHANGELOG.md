@@ -1,5 +1,40 @@
 # Änderungen
 
+## 1.0.7
+
+### Oberfläche
+- Meldungen unten haben ein Häkchen (erledigt) oder ein Warndreieck (Fehler), damit man sie auch ohne Rot und Grün unterscheidet.
+- Der Verlauf startet so, wie er zuletzt war (offen oder zu); beim Skizzieren beginnt die Werkzeugleiste unter dem Verlauf-Knopf.
+- Das Fenster „Referenzbild“ öffnet sich rechts neben dem Verlauf statt darüber.
+- In den Werkzeugleisten unten trennt ein grauer Strich „Abbrechen“ und „Fertig“ von den Werten darüber.
+- Einstellungen: Ein grauer Strich trennt die einzelnen Einstellungen; das Fenster wird dadurch nicht höher. Im Info-Fenster stehen Striche über und unter dem Kaffee-Kasten, in den Nachfragen „Ungespeicherte Änderungen“ und „Wiederherstellen“ über den Knöpfen.
+- Einheitliches Aussehen mit dem Vault und der Sync-Weboberfläche: Knöpfe in Fenstern mit runderen Ecken (14 px), alle gleich breit (bei zu langen Texten jeder so breit wie sein Text); die Nachfrage „Ungespeicherte Änderungen“ mit größerer Überschrift; auch das Sync-Fenster öffnet in der Bildschirmmitte.
+- Knöpfe überall gleich angeordnet: Der Hauptknopf steht rechts, in Fenstern stehen die Knöpfe mittig (Ungespeicherte Änderungen, Wiederherstellen, Sync-Fenster mit Strich über den Knöpfen, Zertifikat bestätigen, Maßstab beim Referenzbild, Umbenennen, Punkt setzen mit dem Finger).
+- Im Modell angetippt öffnen nur noch Rundung, Abschrägung und geprägter Text ihren Schritt im Verlauf. Die Flächen von Bohrung, Gewinde, Gehäuse, Rippe … lassen sich wieder direkt ziehen.
+
+### Bedienung
+- Ein Maßfeld markiert seine Zahl, sobald es aktiv wird (Klick, Antippen, Tab oder beim Öffnen eines Werkzeugs): Einfach die neue Zahl tippen, die alte wird ersetzt. Ein zweiter Klick setzt den Cursor an eine Stelle. Auf allen Geräten gleich.
+- Strg+Z und Strg+Y in einem Eingabefeld machen dort die Eingabe rückgängig, nicht den letzten Schritt am Modell.
+- Bei ungespeicherten Änderungen hält FormPly3D immer an der Nachfrage an, auch wenn Strg+N gehalten oder währenddessen eine Datei ins Fenster gezogen wird.
+- Werte im Verlauf ändern: Winkel und Anzahlen bekommen beim Eintippen keine Längeneinheit mehr angehängt.
+- „Fertig“, während noch gerechnet wird, schließt das Werkzeug nicht mehr, als hätte es geklappt: Es bleibt offen mit dem Hinweis „Einen Moment, es wird noch gerechnet“.
+- Passt eine Rundung nicht, gilt die Meldung immer für den gerade eingetippten Wert, nicht für den davor.
+
+### Sync
+- Ist der Server nicht erreichbar, versucht FormPly3D es von selbst wieder, erst nach 5 Sekunden, dann in wachsenden Abständen bis zu 5 Minuten; „Jetzt abgleichen“ versucht es sofort.
+- Ein abgebrochener Download oder eine volle Festplatte überspringt ein Design nicht mehr dauerhaft; es kommt beim nächsten Abgleich.
+- Gelöschte Designs lassen sich 60 Tage lang in der Weboberfläche des Servers wiederherstellen (FormPly3D Sync 1.0.7).
+
+### Android (Beta)
+- Schlägt das Speichern eines Fotos fehl, bleibt kein leerer Eintrag in der Galerie zurück.
+- Die APK ist jetzt mit einem festen Schlüssel signiert: Ein Update installiert sich über die alte Fassung, ohne sie erst entfernen zu müssen. Wer selbst ohne Schlüssel baut (`FORMPLY_KEYSTORE`), bekommt wie bisher eine mit dem Testschlüssel signierte APK.
+
+### Kern und Sicherheit
+- Die nie genutzte Signatur für Designs (OpenPGP/GnuPG) und die Plugin-Verwaltung sind aus dem Kern entfernt; damit braucht FormPly3D rund 150 Fremdbibliotheken weniger. Früher signierte Dateien öffnen sich weiter ganz normal.
+- Bibliotheken aktualisiert; keine bekannten Sicherheitslücken.
+- GitHub-Abläufe laufen nur noch mit den Rechten, die sie brauchen.
+- Herausgeber „Peter Schäfer (RetroPeter)“ in Setup und Programm.
+
 ## 1.0.6
 
 ### Android (Beta)

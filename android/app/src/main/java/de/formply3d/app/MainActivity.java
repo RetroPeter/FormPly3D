@@ -128,13 +128,23 @@ public class MainActivity extends NativeActivity {
     /** From the app: put the picture at `path` into the gallery (Pictures/FormPly3D); nativePhotoSaved answers. */
     public void savePhoto(String path) {
         new Thread(() -> {
-            File file = new File(path);
-            ContentValues values = new ContentValues();
-            values.put(MediaStore.Images.Media.DISPLAY_NAME, file.getName());
-            values.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
-            values.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/FormPly3D");
-            Uri uri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
-            boolean saved = uri != null && copyOut(file, uri) != null;
+            boolean saved = false;
+            Uri uri = null;
+            try {
+                File file = new File(path);
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Images.Media.DISPLAY_NAME, file.getName());
+                values.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+                values.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/FormPly3D");
+                uri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+                saved = uri != null && copyOut(file, uri) != null;
+            } catch (Exception e) {
+                Log.e("FormPly3D", "Foto nicht gespeichert", e);
+            }
+            // a row was created but nothing written: remove the empty gallery entry
+            if (uri != null && !saved) {
+                try { getContentResolver().delete(uri, null, null); } catch (Exception ignored) {}
+            }
             nativePhotoSaved(saved);
         }).start();
     }

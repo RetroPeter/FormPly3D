@@ -1,4 +1,4 @@
-# Dieselbe Rust-Version wie der CAD-Kern.
+# The same Rust version as the CAD core.
 [toolchain]
 channel = "1.99.1"
 components = ["rustfmt", "clippy"]

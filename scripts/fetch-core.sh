@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Holt FormPly3D-Core nach third_party/core, wenn es fehlt: per Git-Submodul, oder (ZIP-Download
-# von GitHub, ohne Git) als Archiv genau des Stands aus third_party/core.commit.
+# Fetches FormPly3D-Core into third_party/core when it is missing: as a Git submodule, or (ZIP
+# download from GitHub, without Git) as an archive of exactly the commit in third_party/core.commit.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 [ -f third_party/core/Cargo.toml ] && exit 0

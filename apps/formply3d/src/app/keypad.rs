@@ -46,8 +46,6 @@ pub(super) struct Keypad {
     held: Option<Key>,
     closing: bool,
     grab: Option<egui::Vec2>,
-    /// A field just got the keypad: its text gets selected, so the first key replaces it.
-    fresh: bool,
     /// How far a text field's window is moved up above the keyboard, and which window.
     lifted: Option<(egui::LayerId, f32)>,
 }
@@ -76,10 +74,27 @@ fn is_number(ctx: &egui::Context, id: egui::Id) -> bool {
 }
 
 /// Adds `field`, a one-line field for a number (a length, an angle, a count): on the iPad it
-/// gets the keypad.
+/// gets the keypad. Its value is selected whenever it gets the focus (click, tap, Tab, a tool
+/// opening), so typing replaces it; a second click places the cursor.
 pub(super) fn number(ui: &mut egui::Ui, field: egui::TextEdit<'_>) -> egui::Response {
-    let r = ui.add(field);
+    let mut out = field.show(ui);
+    let r = out.response.response;
     mark_number(ui.ctx(), r.id);
+    let pending = r.id.with("select-on-focus");
+    if r.gained_focus() {
+        ui.data_mut(|d| d.insert_temp(pending, true));
+    }
+    // only once the press is over: egui places the cursor where the pointer went down and would
+    // undo a selection made in the same frame. A range the user dragged out is kept.
+    if r.has_focus() && ui.data(|d| d.get_temp::<bool>(pending).unwrap_or(false)) && !ui.input(|i| i.pointer.any_down()) {
+        ui.data_mut(|d| d.remove::<bool>(pending));
+        if out.state.cursor.char_range().is_none_or(|c| c.is_empty()) {
+            out.state.cursor.set_char_range(Some(egui::text::CCursorRange::select_all(&out.galley)));
+            out.state.store(ui.ctx(), r.id);
+        }
+    } else if !r.has_focus() {
+        ui.data_mut(|d| d.remove::<bool>(pending));
+    }
     r
 }
 
@@ -93,7 +108,7 @@ pub(super) fn number_drag(ui: &mut egui::Ui, enabled: bool, field: egui::DragVal
 impl Default for Keypad {
     fn default() -> Keypad {
         let none = egui::Rect::NOTHING;
-        Keypad { target: None, pos: None, moved_for: None, whole: none, title: none, close: none, keys: Vec::new(), held: None, closing: false, grab: None, fresh: false, lifted: None }
+        Keypad { target: None, pos: None, moved_for: None, whole: none, title: none, close: none, keys: Vec::new(), held: None, closing: false, grab: None, lifted: None }
     }
 }
 
@@ -106,9 +121,6 @@ impl Keypad {
     pub(super) fn filter(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
         let Some(target) = self.target else { return };
         let mut events = Vec::with_capacity(raw.events.len());
-        if std::mem::take(&mut self.fresh) {
-            events.push(egui::Event::Key { key: egui::Key::A, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::COMMAND });
-        }
         let ours = |s: &Self, p: egui::Pos2| s.whole.contains(p) || s.held.is_some() || s.closing || s.grab.is_some();
         for ev in std::mem::take(&mut raw.events) {
             match &ev {
@@ -156,7 +168,6 @@ impl Keypad {
         self.lift_above_keyboard(ctx, focused);
         let target = focused.filter(|id| is_number(ctx, *id));
         if target != self.target {
-            self.fresh = target.is_some();
             self.held = None;
             self.grab = None;
         }

@@ -66,6 +66,8 @@ pub struct Prefs {
     /// wall (mm).
     pub print_overhang: f64,
     pub print_wall: f64,
+    /// The Verlauf card was open when last left: it opens so at the next start.
+    pub history_open: bool,
 }
 
 /// What a finger may do in the 3D view.
@@ -87,7 +89,7 @@ fn auto() -> String {
 
 impl Default for Prefs {
     fn default() -> Self {
-        Prefs { recent: Vec::new(), units: "mm".into(), autosave: true, msaa: 4, backend: auto(), slicer: String::new(), printer: "kobra-s1".into(), printer_size: [250.0, 250.0, 250.0], language: "de".into(), tour_done: false, finger: if crate::platform::MOBILE { Finger::Confirm } else { Finger::Direct }, snap_grid: true, snap_points: true, grid_mm: 1.0, rail_labels: !crate::platform::MOBILE, print_overhang: 45.0, print_wall: 0.8 }
+        Prefs { recent: Vec::new(), units: "mm".into(), autosave: true, msaa: 4, backend: auto(), slicer: String::new(), printer: "kobra-s1".into(), printer_size: [250.0, 250.0, 250.0], language: "de".into(), tour_done: false, finger: if crate::platform::MOBILE { Finger::Confirm } else { Finger::Direct }, snap_grid: true, snap_points: true, grid_mm: 1.0, rail_labels: !crate::platform::MOBILE, print_overhang: 45.0, print_wall: 0.8, history_open: !crate::platform::MOBILE }
     }
 }
 

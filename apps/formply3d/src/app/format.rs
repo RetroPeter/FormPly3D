@@ -130,6 +130,21 @@ pub(super) fn with_unit(s: &str) -> String {
     if t.parse::<f64>().is_ok() { format!("{t} {}", crate::prefs::units()) } else { t }
 }
 
+/// A typed value as the kernel reads it, for a feature input whose kernel unit is `unit`: a
+/// length ("mm", "in" …) gets the chosen display unit, an angle ("deg") keeps that unit, and a
+/// count (unit "") stays a bare number. Expressions pass unchanged.
+pub(super) fn with_param_unit(s: &str, unit: &str) -> String {
+    let t = s.trim().replace(',', ".");
+    if t.parse::<f64>().is_err() {
+        return t;
+    }
+    match unit {
+        "" => t,
+        "mm" | "cm" | "m" | "in" | "ft" => with_unit(s),
+        u => format!("{t} {u}"),
+    }
+}
+
 /// "40", "40 mm", "1,5 in" → millimetres (a bare number is in the chosen unit).
 pub(super) fn parse_mm(s: &str) -> Option<f64> {
     let t = s.trim().replace(',', ".");

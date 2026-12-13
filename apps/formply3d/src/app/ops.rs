@@ -560,7 +560,7 @@ impl FormPlyApp {
         });
         apply |= pressed.main;
         finish |= pressed.cancel;
-        // done when it worked; when not, the picks stay for another try
+        // done when it worked; when not (or while a computation still runs), the picks stay
         let done = apply && self.apply_op(&op);
         if done || finish {
             self.end_mode();
@@ -686,6 +686,12 @@ impl FormPlyApp {
 
     /// Runs `op` with the values typed: whether it worked.
     fn apply_op(&mut self, op: &Op) -> bool {
+        // a computation is still running: the tool and its picks stay as they are (run_heavy
+        // would only turn it away, and the bar would close as if it had worked)
+        if self.job.is_some() {
+            self.status = (t!("Einen Moment, es wird noch gerechnet", "One moment, still computing").into(), true);
+            return false;
+        }
         let v = &self.values;
         match op {
             Op::Extrude => {
@@ -699,8 +705,11 @@ impl FormPlyApp {
                 let p = self.revolve_params();
                 self.run("solid.revolve", p, t!("Gedreht", "Revolved"))
             }
-            // the preview found it does not fit (and how large it may be): said, nothing run
-            Op::Fillet(_) | Op::Chamfer(_) if self.live.error.is_some() => {
+            // the preview found it does not fit (and how large it may be): said, nothing run.
+            // only when the error is about the values as they are now — not one left over from
+            // before the radius was just changed (the field is read after the preview is worked
+            // out, so for a frame the error can still be the old one)
+            Op::Fillet(_) | Op::Chamfer(_) if self.live.error.is_some() && self.error_is_current() => {
                 let why = super::live_preview::short_error(self.live.error.as_deref().unwrap_or_default());
                 self.status = (tf!("Nicht möglich: {}", "Not possible: {}", why), true);
                 false

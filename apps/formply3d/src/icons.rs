@@ -68,6 +68,8 @@ pub enum Icon {
     Point,
     Keyboard,
     PrintCheck,
+    /// A warning: before an error message.
+    Warning,
     EyeOff,
     Trash,
     Tips,
@@ -628,6 +630,12 @@ pub fn paint(p: &Painter, rect: Rect, icon: Icon, color: Color32) {
             acc.face(&[(17.0, 10.5), (22.5, 21.0), (11.5, 21.0)], 0.12);
             acc.line(&[(17.0, 14.0), (17.0, 17.0)]);
             acc.dot(17.0, 19.0, 0.9);
+        }
+        Icon::Warning => {
+            // a triangle with an exclamation mark
+            pen.closed(&[(12.0, 3.5), (21.5, 20.0), (2.5, 20.0)]);
+            pen.line(&[(12.0, 9.5), (12.0, 14.0)]);
+            pen.dot(12.0, 16.8, 1.0);
         }
         Icon::Keyboard => {
             // a keyboard: keys in two rows over a space bar

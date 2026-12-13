@@ -46,6 +46,18 @@ impl FormPlyApp {
         }
     }
 
+    /// What identifies the preview wanted now: its command, its values and the design revision.
+    fn preview_key(&self) -> Option<String> {
+        self.preview_command().map(|(cmd, params)| format!("{cmd} {params} @{}", self.revision))
+    }
+
+    /// Whether the preview's error (when there is one) is about the values as they are now, not
+    /// one left from just before a value was changed. The error is always set for the wanted
+    /// key, so it is current exactly while that key still matches the values.
+    pub(super) fn error_is_current(&self) -> bool {
+        matches!((self.preview_key(), self.live.wanted.as_ref()), (Some(key), Some((wanted, _))) if *wanted == key)
+    }
+
     /// Once a frame: start, collect or drop the preview for the open tool.
     pub(super) fn update_live_preview(&mut self, ctx: &egui::Context) {
         let now = ctx.input(|i| i.time);
@@ -57,7 +69,7 @@ impl FormPlyApp {
             }
             return;
         };
-        let key = format!("{cmd} {params} @{}", self.revision);
+        let key = self.preview_key().unwrap_or_default();
         if self.live.wanted.as_ref().is_none_or(|(k, _)| *k != key) {
             self.live.wanted = Some((key.clone(), now));
             self.live.error = None;
