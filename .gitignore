@@ -6,6 +6,9 @@
 /server/sync/data/
 /server/sync/deploy/data/
 *.pem
+# Android signing keys: only ever as GitHub secrets
+*.jks
+*.keystore
 # Editor / OS
 .DS_Store
 Thumbs.db
