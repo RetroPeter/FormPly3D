@@ -20,6 +20,10 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<!-- only standard encryption, and no App Store in France: no export documents needed.
+	     Before adding France: file the French declaration first, then set this to true. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<!-- the designs folder shows in the Files app as "FormPly3D" (On my iPad) -->

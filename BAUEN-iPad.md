@@ -85,3 +85,24 @@ Häufig:
   wählen.
 - **„Failed to register bundle identifier“:** Die Bundle-ID ist bei Apple schon vergeben. Unter
   Signing & Capabilities die Bundle-ID ändern, zum Beispiel auf `de.deinname.formply3d`.
+
+## App Store und TestFlight (GitHub)
+
+Der Ablauf **iPad-Store** baut die signierte App auf GitHub und lädt sie zu TestFlight hoch. Er
+startet von selbst, sobald auf GitHub ein Release veröffentlicht wird (der Tag muss zur
+App-Version passen, z. B. `v1.0.8`), und lässt sich unter Actions › iPad-Store auch von Hand
+starten. Die Build-Nummer ist die Laufnummer des Ablaufs.
+
+Er braucht diese Secrets im Repository (Settings › Secrets and variables › Actions):
+
+| Secret | Inhalt |
+|---|---|
+| `APPLE_DIST_CERT_P12_BASE64` | Apple-Distribution-Zertifikat als .p12, Base64-kodiert |
+| `APPLE_DIST_CERT_PASSWORD` | Passwort der .p12 |
+| `APPSTORE_API_KEY_P8` | Inhalt des App-Store-Connect-API-Schlüssels (.p8) |
+| `APPSTORE_KEY_ID` | Schlüssel-ID des API-Schlüssels |
+| `APPSTORE_ISSUER_ID` | Issuer-ID aus App Store Connect › Benutzer und Zugriff › Integrationen |
+| `APPLE_TEAM_ID` | Team-ID aus dem Developer-Konto |
+
+Vorher einmal im Developer-Konto die App-ID `de.retropeter.formply3d` und ein
+App-Store-Bereitstellungsprofil dafür anlegen, und in App Store Connect die App.

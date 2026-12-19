@@ -1,0 +1,160 @@
+name: iPad-Store
+
+# Signed iPad app for the App Store, uploaded to TestFlight. Runs when a release is published
+# on GitHub, or by hand (Actions > iPad-Store > Run workflow). The IPA is also kept as a
+# download. Build number = run number of this workflow, so every upload has a new one.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      testflight:
+        description: "Direkt zu TestFlight hochladen"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  ipa:
+    runs-on: macos-latest
+    timeout-minutes: 150
+    env:
+      BUNDLE_ID: de.retropeter.formply3d
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+          lfs: false
+
+      - name: third_party/core.commit passt zum Submodul
+        run: test "$(git rev-parse HEAD:third_party/core)" = "$(tr -d '[:space:]' < third_party/core.commit)"
+
+      - name: Xcode 26 und Version prüfen
+        run: |
+          # Apple takes uploads only from Xcode 26 or later
+          xcodebuild -version
+          major="$(xcodebuild -version | sed -n 's/^Xcode \([0-9]*\).*/\1/p')"
+          if [ "$major" -lt 26 ]; then echo "::error::Xcode $major ist zu alt, der App Store verlangt Xcode 26"; exit 1; fi
+          version="$(grep -m1 'MARKETING_VERSION' ios/FormPly3D.xcodeproj/project.pbxproj | tr -dc '0-9.')"
+          echo "Version $version, Build ${{ github.run_number }}"
+          # a release must carry the version the app reports
+          if [ "${{ github.event_name }}" = "release" ] && [ "${{ github.event.release.tag_name }}" != "v$version" ]; then
+            echo "::error::Release ${{ github.event.release.tag_name }} passt nicht zur App-Version $version"; exit 1
+          fi
+
+      - name: Secrets prüfen
+        env:
+          APPLE_DIST_CERT_P12_BASE64: ${{ secrets.APPLE_DIST_CERT_P12_BASE64 }}
+          APPLE_DIST_CERT_PASSWORD: ${{ secrets.APPLE_DIST_CERT_PASSWORD }}
+          APPSTORE_API_KEY_P8: ${{ secrets.APPSTORE_API_KEY_P8 }}
+          APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          missing=0
+          for name in APPLE_DIST_CERT_P12_BASE64 APPLE_DIST_CERT_PASSWORD APPSTORE_API_KEY_P8 APPSTORE_KEY_ID APPSTORE_ISSUER_ID APPLE_TEAM_ID; do
+            if [ -z "${!name}" ]; then echo "::error::Secret $name fehlt oder ist leer"; missing=1; fi
+          done
+          exit $missing
+
+      - name: Rust-Toolchain (aus rust-toolchain.toml) mit iPad-Ziel
+        run: |
+          rustup show
+          rustup target add aarch64-apple-ios
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Zertifikat vorbereiten
+        env:
+          P12_BASE64: ${{ secrets.APPLE_DIST_CERT_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.APPLE_DIST_CERT_PASSWORD }}
+        run: |
+          # the keychain reads only .p12 files with 3DES/SHA1: repack newer OpenSSL exports
+          OPENSSL="$(brew --prefix openssl@3)/bin/openssl"
+          printf '%s' "$P12_BASE64" | base64 --decode > "$RUNNER_TEMP/in.p12"
+          read_p12() { "$OPENSSL" pkcs12 $1 -in "$RUNNER_TEMP/in.p12" -passin "$2" -nodes -out "$RUNNER_TEMP/dist.pem" 2> "$RUNNER_TEMP/err.txt"; }
+          if read_p12 "" env:P12_PASSWORD || read_p12 -legacy env:P12_PASSWORD; then
+            :
+          elif export TRIMMED="$(printf '%s' "$P12_PASSWORD" | tr -d '\r\n')" && [ "$TRIMMED" != "$P12_PASSWORD" ] \
+            && { read_p12 "" env:TRIMMED || read_p12 -legacy env:TRIMMED; }; then
+            echo "::warning::APPLE_DIST_CERT_PASSWORD enthält einen Zeilenumbruch; ohne ihn passt es"
+          elif read_p12 "" pass: || read_p12 -legacy pass:; then
+            echo "::warning::Die .p12 hat kein Passwort; sie wird mit APPLE_DIST_CERT_PASSWORD neu verpackt"
+          else
+            # OpenSSL's reason only, never the certificate or its key
+            cat "$RUNNER_TEMP/err.txt"
+            echo "::error::APPLE_DIST_CERT_PASSWORD passt nicht zur .p12 in APPLE_DIST_CERT_P12_BASE64"; exit 1
+          fi
+          "$OPENSSL" pkcs12 -export -in "$RUNNER_TEMP/dist.pem" -out "$RUNNER_TEMP/dist.p12" -passout env:P12_PASSWORD \
+            -certpbe PBE-SHA1-3DES -keypbe PBE-SHA1-3DES -macalg sha1
+          rm -f "$RUNNER_TEMP/in.p12" "$RUNNER_TEMP/dist.pem" "$RUNNER_TEMP/err.txt"
+
+      - uses: apple-actions/import-codesign-certs@v7
+        with:
+          p12-filepath: ${{ runner.temp }}/dist.p12
+          p12-password: ${{ secrets.APPLE_DIST_CERT_PASSWORD }}
+
+      - id: profile
+        uses: apple-actions/download-provisioning-profiles@v7
+        with:
+          bundle-id: ${{ env.BUNDLE_ID }}
+          profile-type: IOS_APP_STORE
+          issuer-id: ${{ secrets.APPSTORE_ISSUER_ID }}
+          api-key-id: ${{ secrets.APPSTORE_KEY_ID }}
+          api-private-key: ${{ secrets.APPSTORE_API_KEY_P8 }}
+
+      - name: Archiv bauen und IPA exportieren
+        env:
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          PROFILE: ${{ fromJSON(steps.profile.outputs.profiles)[0].name }}
+        run: |
+          rm -f "$RUNNER_TEMP/dist.p12"
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>signingCertificate</key><string>Apple Distribution</string>
+            <key>provisioningProfiles</key>
+            <dict>
+              <key>$BUNDLE_ID</key><string>$PROFILE</string>
+            </dict>
+            <key>uploadSymbols</key><true/>
+          </dict>
+          </plist>
+          EOF
+          # manual signing only here in the run: on the Mac the project keeps automatic signing
+          xcodebuild archive -project ios/FormPly3D.xcodeproj -scheme FormPly3D -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/FormPly3D.xcarchive" \
+            CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_IDENTITY="Apple Distribution" \
+            PROVISIONING_PROFILE_SPECIFIER="$PROFILE" CURRENT_PROJECT_VERSION="${{ github.run_number }}"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/FormPly3D.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export"
+
+      - name: Benennen
+        id: name
+        run: |
+          version="$(grep -m1 'MARKETING_VERSION' ios/FormPly3D.xcodeproj/project.pbxproj | tr -dc '0-9.')"
+          mkdir -p dist/ios
+          ipa="dist/ios/FormPly3D-$version-${{ github.run_number }}.ipa"
+          mv "$RUNNER_TEMP"/export/*.ipa "$ipa"
+          echo "ipa=$ipa" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: FormPly3D-iPad-Store
+          path: dist/ios/*.ipa
+
+      - name: Zu TestFlight hochladen
+        if: github.event_name == 'release' || inputs.testflight
+        uses: apple-actions/upload-testflight-build@v5
+        with:
+          app-path: ${{ steps.name.outputs.ipa }}
+          issuer-id: ${{ secrets.APPSTORE_ISSUER_ID }}
+          api-key-id: ${{ secrets.APPSTORE_KEY_ID }}
+          api-private-key: ${{ secrets.APPSTORE_API_KEY_P8 }}

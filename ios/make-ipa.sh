@@ -10,8 +10,9 @@ export PATH="$HOME/.cargo/bin:$PATH"
 
 TARGET=aarch64-apple-ios
 MIN_IOS=15.0
-VERSION=0.1.0
-BUILD=1
+# the same numbers as the Xcode project, so both ways of building give one version
+VERSION="$(grep -m1 'MARKETING_VERSION' FormPly3D.xcodeproj/project.pbxproj | tr -dc '0-9.')"
+BUILD="$(grep -m1 'CURRENT_PROJECT_VERSION' FormPly3D.xcodeproj/project.pbxproj | tr -dc '0-9')"
 BUNDLE_ID=de.retropeter.formply3d
 SDK="$(xcrun --sdk iphoneos --show-sdk-path)"
 SDK_VERSION="$(xcrun --sdk iphoneos --show-sdk-version)"
@@ -50,6 +51,7 @@ xcrun --sdk iphoneos strip -x "$APP/FormPly3D" 2>/dev/null || true
 
 # Info.plist: the values Xcode would fill in, and the ones it adds for the device
 cp Info.plist "$APP/Info.plist"
+cp PrivacyInfo.xcprivacy "$APP/"
 PB=/usr/libexec/PlistBuddy
 $PB -c "Set :CFBundleExecutable FormPly3D" -c "Set :CFBundleIdentifier $BUNDLE_ID" \
     -c "Set :CFBundleShortVersionString $VERSION" -c "Set :CFBundleVersion $BUILD" "$APP/Info.plist"

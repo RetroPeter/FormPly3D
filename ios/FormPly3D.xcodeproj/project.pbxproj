@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		F0A1000000000000000000B1 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = F0A1000000000000000000F1 /* main.m */; };
 		F0A1000000000000000000B2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F0A1000000000000000000F2 /* Assets.xcassets */; };
+		F0A1000000000000000000B3 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F0A1000000000000000000F6 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -16,6 +17,7 @@
 		F0A1000000000000000000F2 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		F0A1000000000000000000F3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		F0A1000000000000000000F4 /* build-rust.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "build-rust.sh"; sourceTree = "<group>"; };
+		F0A1000000000000000000F6 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		F0A1000000000000000000F5 /* FormPly3D.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FormPly3D.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -36,6 +38,7 @@
 				F0A1000000000000000000F1 /* main.m */,
 				F0A1000000000000000000F2 /* Assets.xcassets */,
 				F0A1000000000000000000F3 /* Info.plist */,
+				F0A1000000000000000000F6 /* PrivacyInfo.xcprivacy */,
 				F0A1000000000000000000F4 /* build-rust.sh */,
 				F0A1000000000000000000A2 /* Products */,
 			);
@@ -109,6 +112,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F0A1000000000000000000B2 /* Assets.xcassets in Resources */,
+				F0A1000000000000000000B3 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
