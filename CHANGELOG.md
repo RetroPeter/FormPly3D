@@ -24,6 +24,9 @@
 - Eine Rundung, die nicht passt, nennt auch nach „Fertig“ den größten Radius, der geht.
 - Ein Wert, der keine Zahl ist, wird so gemeldet (bisher „das geht so nicht“).
 
+### Sync
+- Als Server-Adresse reicht die Adresse ohne https:// oder http:// (etwa 192.168.178.30:9090). Spricht der Server verschlüsselt, wird https genommen, auch mit eigenem Zertifikat (dann erscheint wie bisher der Fingerabdruck), sonst http.
+
 ### Oberfläche
 - iPad: Tastenkürzel heißen dort wie auf dem Mac (⌘ statt Strg). Ohne angeschlossene Tastatur zeigt das Menü keine Kürzel.
 - Einstellungen: Das Fenster ist so hoch, wie seine Zeilen brauchen, und scrollt nur noch, wenn der Bildschirm dafür zu niedrig ist. Auf Laptops war die erste Zeile angeschnitten.
