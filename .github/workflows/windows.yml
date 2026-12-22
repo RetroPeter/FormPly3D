@@ -1,23 +1,39 @@
 name: Windows-Build
 
-# Only on request (Actions > Windows-Build > Run workflow), so pushes use no build
-# minutes.
+# Builds FormPly3D.exe and the installer FormPly3D-Setup-<Version>.exe. Publishing a release on
+# GitHub attaches the installer with its checksum to that release; by hand (Actions >
+# Windows-Build > Run workflow) it is an artifact only.
 on:
+  release:
+    types: [published]
   workflow_dispatch:
-
-# only reads the code; the build is handed over as an artifact
-permissions:
-  contents: read
 
 jobs:
   windows:
     runs-on: windows-latest
     timeout-minutes: 120
+    # attaching the installer to the release writes to the repository
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v6
         with:
           submodules: recursive
           lfs: false
+
+      - name: Version prüfen
+        id: version
+        run: |
+          version="$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)"
+          echo "Version $version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          # a release must carry the version the app reports
+          if [ "${{ github.event_name }}" = "release" ] && [ "${{ github.event.release.tag_name }}" != "v$version" ]; then
+            echo "::error::Release ${{ github.event.release.tag_name }} passt nicht zur App-Version $version"; exit 1
+          fi
 
       - name: Rust-Toolchain (aus rust-toolchain.toml)
         run: rustup show
@@ -30,14 +46,25 @@ jobs:
       - name: Release bauen
         run: cargo build --release -p formply3d
 
-      - name: Paket zusammenstellen
-        shell: pwsh
+      - name: Setup bauen
         run: |
-          New-Item -ItemType Directory -Force dist | Out-Null
-          Copy-Item target/release/formply3d.exe dist/FormPly3D.exe
-          Copy-Item LICENSE, NOTICE.md, THIRD_PARTY_LICENSES.md dist/
+          mkdir -p dist/windows
+          cp target/release/formply3d.exe dist/windows/FormPly3D.exe
+          # NSIS, where the runner image does not bring it
+          makensis="/c/Program Files (x86)/NSIS/makensis.exe"
+          [ -x "$makensis" ] || choco install nsis -y --no-progress
+          "$makensis" -V2 -DVERSION="${{ steps.version.outputs.version }}" -DDIST='..\..\dist\windows' packaging/windows/formply3d.nsi
+          cd dist/windows
+          setup="FormPly3D-Setup-${{ steps.version.outputs.version }}.exe"
+          sha256sum "$setup" > "$setup.sha256"
 
       - uses: actions/upload-artifact@v6
         with:
           name: FormPly3D-Windows
-          path: dist/
+          path: dist/windows/
+
+      - name: Ans Release hängen
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" dist/windows/FormPly3D-Setup-* --clobber -R "${{ github.repository }}"
