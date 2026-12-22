@@ -7,8 +7,13 @@ mit 64-Bit-ARM-Prozessor (praktisch alle aktuellen Handys und Tablets).
 
 ## Am einfachsten: GitHub baut die APK
 
-Auf GitHub unter **Actions → Android-Build → Run workflow**. Nach dem Lauf liegt die APK unten
-beim Lauf unter **Artifacts** („FormPly3D-Android“).
+Wird auf GitHub ein Release veröffentlicht, baut **Android-Build** die mit dem Release-Schlüssel
+signierte APK und hängt sie mit ihrer Prüfsumme an dieses Release
+(`FormPly3D-<Version>-Android-Beta.apk`). Das Release muss den Tag `v<Version>` tragen, passend zu
+`versionName` in `android/app/build.gradle`.
+
+Von Hand: **Actions → Android-Build → Run workflow**. Nach dem Lauf liegt die APK unten beim Lauf
+unter **Artifacts** („FormPly3D-Android“).
 
 ## Selbst bauen (Linux oder macOS)
 
@@ -34,7 +39,7 @@ beim Lauf unter **Artifacts** („FormPly3D-Android“).
 
 Die APK aufs Handy oder Tablet kopieren (Kabel, Cloud, Mail) und antippen. Beim ersten Mal fragt
 Android, ob Apps aus dieser Quelle installiert werden dürfen. Die Beta ist mit einem
-Entwicklerschlüssel signiert und nicht im Play Store.
+Entwicklerschlüssel signiert und hängt an jedem Release auf GitHub, nicht im Play Store.
 
 ## Dateien
 

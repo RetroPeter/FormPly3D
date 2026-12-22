@@ -1,24 +1,49 @@
 name: Android-Build
 
-# Only on request (Actions > Android-Build > Run workflow), so pushes use no build
-# minutes. Builds the APK for Android phones and tablets (arm64) and the app bundle for
-# Google Play, both signed with the release key.
+# Publishing a release on GitHub builds the APK for Android phones and tablets (arm64), signed
+# with the release key, and attaches it with its checksum to that release.
+# By hand (Actions > Android-Build > Run workflow) it builds the same APK as an artifact only.
 on:
+  release:
+    types: [published]
   workflow_dispatch:
-
-# only reads the code; the build is handed over as an artifact
-permissions:
-  contents: read
 
 jobs:
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 150
+    # attaching the APK to the release writes to the repository
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v6
         with:
           submodules: recursive
           lfs: false
+
+      - name: Version prüfen
+        id: version
+        run: |
+          version="$(sed -n 's/^ *versionName "\(.*\)"/\1/p' android/app/build.gradle)"
+          echo "Version $version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          # a release must carry the version the app reports
+          if [ "${{ github.event_name }}" = "release" ] && [ "${{ github.event.release.tag_name }}" != "v$version" ]; then
+            echo "::error::Release ${{ github.event.release.tag_name }} passt nicht zur App-Version $version"; exit 1
+          fi
+
+      - name: Signaturschlüssel prüfen
+        if: github.event_name == 'release'
+        env:
+          FORMPLY_KEYSTORE_BASE64: ${{ secrets.FORMPLY_KEYSTORE_BASE64 }}
+          FORMPLY_KEYSTORE_PASSWORD: ${{ secrets.FORMPLY_KEYSTORE_PASSWORD }}
+          FORMPLY_KEY_ALIAS: ${{ secrets.FORMPLY_KEY_ALIAS }}
+          FORMPLY_KEY_PASSWORD: ${{ secrets.FORMPLY_KEY_PASSWORD }}
+        run: |
+          # a release gets only an APK signed with the release key, so updates install over it
+          for s in FORMPLY_KEYSTORE_BASE64 FORMPLY_KEYSTORE_PASSWORD FORMPLY_KEY_ALIAS FORMPLY_KEY_PASSWORD; do
+            if [ -z "${!s}" ]; then echo "::error::Secret $s fehlt"; exit 1; fi
+          done
 
       - name: Rust-Toolchain (aus rust-toolchain.toml) mit Android-Ziel
         run: |
@@ -37,7 +62,7 @@ jobs:
         with:
           gradle-version: "8.14.3"
 
-      - name: APK und App-Bundle bauen
+      - name: APK bauen
         env:
           FORMPLY_KEYSTORE_BASE64: ${{ secrets.FORMPLY_KEYSTORE_BASE64 }}
           FORMPLY_KEYSTORE_PASSWORD: ${{ secrets.FORMPLY_KEYSTORE_PASSWORD }}
@@ -45,25 +70,37 @@ jobs:
           FORMPLY_KEY_PASSWORD: ${{ secrets.FORMPLY_KEY_PASSWORD }}
         run: |
           # the release key, where the repository has one: an update then installs over the
-          # version before it. Without it (a fork) the build is signed with the debug key.
+          # version before it. Without it (a fork, run by hand) the build is signed with the debug key.
           if [ -n "$FORMPLY_KEYSTORE_BASE64" ]; then
             export FORMPLY_KEYSTORE="$RUNNER_TEMP/formply3d-release.jks"
             printf '%s' "$FORMPLY_KEYSTORE_BASE64" | base64 -d > "$FORMPLY_KEYSTORE"
           fi
           # the runner's NDK (its variables are only available to the shell, not to `env.`)
           ANDROID_NDK_HOME="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_ROOT}" scripts/build-android.sh release
+          rm -f "$RUNNER_TEMP/formply3d-release.jks"
 
       - name: Signatur und 16-KB-Seiten prüfen
         run: |
           apksigner="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)"
-          "$apksigner" verify --print-certs dist/android/FormPly3D.apk | grep -E 'certificate (DN|SHA-256)' || true
-          # every loadable segment of the app's library aligned to 16 KB, as Google Play requires
+          "$apksigner" verify --print-certs dist/android/FormPly3D.apk | grep -E 'certificate (DN|SHA-256)'
+          # every loadable segment of the app's library aligned to 16 KB: devices with 16 KB memory
+          # pages (from Android 15 on) cannot load it otherwise
           readelf="$(ls "${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_ROOT}"/toolchains/llvm/prebuilt/*/bin/llvm-readelf)"
           ! "$readelf" -lW android/app/src/main/jniLibs/arm64-v8a/*.so | awk '$1=="LOAD" && $NF!="0x4000" && $NF!="0x10000"' | grep .
+
+      - name: Benennen
+        run: |
+          apk="FormPly3D-${{ steps.version.outputs.version }}-Android-Beta.apk"
+          mv dist/android/FormPly3D.apk "dist/android/$apk"
+          (cd dist/android && sha256sum "$apk" > "$apk.sha256")
 
       - uses: actions/upload-artifact@v6
         with:
           name: FormPly3D-Android
-          path: |
-            dist/android/FormPly3D.apk
-            dist/android/FormPly3D.aab
+          path: dist/android/
+
+      - name: Ans Release hängen
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" dist/android/* --clobber -R "${{ github.repository }}"

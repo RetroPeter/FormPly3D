@@ -16,7 +16,7 @@ android {
         applicationId "de.formply3d.app"
         // Android 11: the keyboard's height comes from the window insets
         minSdk 30
-        // Google Play takes new apps and updates only for the latest Android (16)
+        // the behaviour of the latest Android (16)
         targetSdk 36
         versionCode 113
         versionName "1.0.8"

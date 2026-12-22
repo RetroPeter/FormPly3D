@@ -82,8 +82,8 @@ Zusammenziehen zoomt.
 signiert, Schritt für Schritt in [`BAUEN-iPad.md`](BAUEN-iPad.md).
 
 **Android (Beta):** Handys und Tablets ab Android 11. Die APK (`FormPly3D-<Version>-Android-Beta.apk`)
-liegt bei den [Releases](https://github.com/RetroPeter/FormPly3D/releases) und wird von Hand
-installiert; GitHub baut sie auch unter Actions → „Android-Build“. Auf dem Handy zeigt FormPly3D die Oberfläche quer
+hängt signiert am [neuesten Release](https://github.com/RetroPeter/FormPly3D/releases/latest) und wird von Hand
+installiert; GitHub baut sie bei jedem Release selbst. Auf dem Handy zeigt FormPly3D die Oberfläche quer
 und etwas kleiner, damit alle Werkzeuge Platz haben. Mehr in [`BAUEN-Android.md`](BAUEN-Android.md).
 
 ## Sync

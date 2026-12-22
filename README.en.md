@@ -77,8 +77,8 @@ Apple: right-click the app › Open. Two fingers on the trackpad pan the view, p
 step in [`BAUEN-iPad.md`](BAUEN-iPad.md) (German).
 
 **Android (beta):** phones and tablets from Android 11. The APK (`FormPly3D-<version>-Android-Beta.apk`)
-is in the [releases](https://github.com/RetroPeter/FormPly3D/releases) and is installed by hand;
-GitHub also builds it under Actions → "Android-Build". On a phone FormPly3D shows its interface across and a
+is attached, signed, to the [latest release](https://github.com/RetroPeter/FormPly3D/releases/latest) and is installed by hand;
+GitHub builds it for every release itself. On a phone FormPly3D shows its interface across and a
 little smaller, so every tool fits. More in [`BAUEN-Android.md`](BAUEN-Android.md) (German).
 
 ## Sync
