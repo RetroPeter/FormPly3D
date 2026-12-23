@@ -115,12 +115,16 @@ impl SyncPanel {
         }
     }
 
-    /// Takes "the folder changed" (and stores a new token and salt) once.
+    /// Takes "the folder changed" (and stores the found address, a new token and salt) once.
     pub fn take_changed(&mut self) -> bool {
-        let (changed, token, salt) = match self.status.lock() {
-            Ok(mut s) => (std::mem::take(&mut s.changed), s.token.take(), s.salt.take()),
-            Err(_) => (false, None, None),
+        let (changed, server, token, salt) = match self.status.lock() {
+            Ok(mut s) => (std::mem::take(&mut s.changed), s.server.take(), s.token.take(), s.salt.take()),
+            Err(_) => (false, None, None, None),
         };
+        if let Some(server) = server {
+            self.settings.account.found_at(server);
+            self.settings.save();
+        }
         if let Some(t) = token {
             self.settings.account.token = Some(t);
             self.password.clear(); // signed in: the token replaces it
