@@ -44,7 +44,8 @@ pub fn default_folder() -> String {
 impl Settings {
     pub fn load() -> Settings {
         let mut s: Settings = config_file().and_then(|p| read_settings(&p)).unwrap_or_default();
-        if s.folder.is_empty() {
+        // a tablet has the one folder, and iPadOS moves it with every update of the app
+        if s.folder.is_empty() || crate::platform::MOBILE {
             s.folder = default_folder();
         }
         if s.account.device.is_empty() {
@@ -354,6 +355,18 @@ impl SyncPanel {
         if let Ok(mut s) = self.status.lock() {
             s.offer = None;
         }
+    }
+
+    /// The state in two words and its colour, for the start page.
+    pub fn state(&self) -> (&'static str, egui::Color32) {
+        let phase = self.phase();
+        let text = match phase {
+            _ if !self.running() => return (t!("Sync einrichten", "Set up sync"), style::ICON),
+            Phase::Ok => t!("Synchronisiert", "Synced"),
+            Phase::Error => t!("Sync-Fehler", "Sync error"),
+            Phase::Off | Phase::Connecting | Phase::Syncing => t!("Gleicht ab …", "Syncing …"),
+        };
+        (text, phase_color(phase))
     }
 
     /// The cloud button for the top bar, with a dot for the state.

@@ -90,7 +90,7 @@ Häufig:
 
 Der Ablauf **iPad-Store** baut die signierte App auf GitHub und lädt sie zu TestFlight hoch. Er
 startet von selbst, sobald auf GitHub ein Release veröffentlicht wird (der Tag muss zur
-App-Version passen, z. B. `v1.0.9`), und lässt sich unter Actions › iPad-Store auch von Hand
+App-Version passen, z. B. `v1.0.10`), und lässt sich unter Actions › iPad-Store auch von Hand
 starten. Die Build-Nummer ist die Laufnummer des Ablaufs.
 
 Er braucht diese Secrets im Repository (Settings › Secrets and variables › Actions):

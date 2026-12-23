@@ -93,15 +93,15 @@ impl FormPlyApp {
         ui.painter().rect_filled(side, 0.0, style::PANEL);
         ui.painter().vline(side.right(), side.y_range(), egui::Stroke::new(1.0, style::LINE));
         let mut act = None;
-        let synced = self.sync.running();
+        let (state, color) = self.sync.state();
         ui.scope_builder(egui::UiBuilder::new().max_rect(side.shrink2(egui::vec2(16.0, 20.0))), |ui| {
             if let Some(tex) = style::lockup(ui.ctx()) {
                 ui.add(egui::Image::new(&tex).fit_to_exact_size(egui::vec2(166.0, 44.0)));
             }
             ui.add_space(18.0);
             // the sync state, and the way to the sync window
-            let cloud = super::bars::icon_atom(Icon::Cloud, if synced { style::OK } else { style::ICON });
-            if style::pill_button(ui, (cloud, if synced { t!("Synchronisiert", "Synced") } else { t!("Sync einrichten", "Set up sync") })).clicked() {
+            let cloud = super::bars::icon_atom(Icon::Cloud, color);
+            if style::pill_button(ui, (cloud, state)).clicked() {
                 act = Some(Act::Panel(Panel::Sync));
             }
             ui.with_layout(egui::Layout::bottom_up(egui::Align::Min), |ui| {

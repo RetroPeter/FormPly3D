@@ -30,7 +30,7 @@ cad-io = { package = "formply-io", path = "../../third_party/core/crates/io" }
 # the client of FormPly3D Sync, shared with FormPly3D Vault
 formply-sync = { git = "https://github.com/RetroPeter/FormPly3D-Sync", rev = "b566792", features = ["app"] }
 serde = { version = "1", features = ["derive"] }
-eframe = { version = "0.37", default-features = false, features = ["default_fonts", "wgpu", "persistence"] }
+eframe = { version = "0.37", default-features = false, features = ["default_fonts", "wgpu", "persistence", "links"] }
 egui = { version = "0.37", features = ["default_fonts"] }
 egui-wgpu = "0.37"
 wgpu = { version = "30", default-features = false, features = ["std", "wgsl"] }

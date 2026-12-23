@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.0.10
+
+### iPad
+- Sync: Nach einem Update der App meldete der Abgleich „Ordner nicht gefunden“ und blieb stehen. iPadOS verschiebt den Ordner der App bei jedem Update; FormPly3D nimmt jetzt immer den aktuellen.
+- „Zuletzt geöffnet“ zeigt die Designs auch nach einem Update der App.
+
+### Oberfläche
+- Die Links in „Über FormPly3D“ (Webseiten, Impressum, Datenschutz, Quellcode, Fehler melden, Lizenzen) und „Buy me a coffee“ öffnen den Browser. Bisher passierte beim Antippen nichts, auf keinem Gerät.
+- Startseite: Neben der Wolke steht der wirkliche Stand („Gleicht ab …“, „Synchronisiert“ oder „Sync-Fehler“). Bisher stand dort auch bei einem Fehler „Synchronisiert“.
+
 ## 1.0.9
 
 ### Sync
