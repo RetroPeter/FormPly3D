@@ -1,5 +1,14 @@
 # Änderungen
 
+## 1.0.9
+
+### Sync
+- Als Server-Adresse reicht die Adresse ohne https:// oder http:// (etwa 192.168.178.30:9090). Zuerst wird https probiert, auch mit eigenem Zertifikat (dann erscheint wie bisher der Fingerabdruck), danach http, das aber nur im eigenen Netz. Nach dem Verbinden merkt sich FormPly3D die vollständige Adresse.
+- Unverschlüsseltes http geht nur noch im eigenen Netz und im VPN, überall sonst ist https nötig. Kontoname und Passwort gehen damit nicht mehr lesbar durchs Internet. Eine früher eingetragene http-Adresse im Internet verbindet nicht mehr.
+
+### Oberfläche
+- „Über FormPly3D“: Links zu Impressum und Datenschutz.
+
 ## 1.0.8
 
 ### Bedienung
@@ -24,11 +33,7 @@
 - Eine Rundung, die nicht passt, nennt auch nach „Fertig“ den größten Radius, der geht.
 - Ein Wert, der keine Zahl ist, wird so gemeldet (bisher „das geht so nicht“).
 
-### Sync
-- Als Server-Adresse reicht die Adresse ohne https:// oder http:// (etwa 192.168.178.30:9090). Spricht der Server verschlüsselt, wird https genommen, auch mit eigenem Zertifikat (dann erscheint wie bisher der Fingerabdruck), sonst http. Nach dem Verbinden merkt sich FormPly3D die vollständige Adresse.
-
 ### Oberfläche
-- „Über FormPly3D“: Links zu Impressum und Datenschutz.
 - iPad: Tastenkürzel heißen dort wie auf dem Mac (⌘ statt Strg). Ohne angeschlossene Tastatur zeigt das Menü keine Kürzel.
 - Einstellungen: Das Fenster ist so hoch, wie seine Zeilen brauchen, und scrollt nur noch, wenn der Bildschirm dafür zu niedrig ist. Auf Laptops war die erste Zeile angeschnitten.
 - Einstellungen: Der Name einer Einstellung steht auf Höhe ihrer Knöpfe, wie in FormPly3D Vault (bisher in der Mitte der Zeile).

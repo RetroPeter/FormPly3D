@@ -2024,8 +2024,8 @@ dependencies = [
 
 [[package]]
 name = "formply-sync"
-version = "1.0.8"
-source = "git+https://github.com/RetroPeter/FormPly3D-Sync?rev=bd7c22c#bd7c22cfd71c9e958b12f5149a4fa278d7f35b32"
+version = "1.0.9"
+source = "git+https://github.com/RetroPeter/FormPly3D-Sync?rev=b566792#b5667923839707f1808cc62dd520b289ff405db1"
 dependencies = [
  "aes-gcm",
  "base64 0.22.1",
@@ -2100,7 +2100,7 @@ dependencies = [
 
 [[package]]
 name = "formply3d"
-version = "1.0.8"
+version = "1.0.9"
 dependencies = [
  "eframe",
  "egui",
@@ -2126,7 +2126,7 @@ dependencies = [
 
 [[package]]
 name = "formply3d-android"
-version = "1.0.8"
+version = "1.0.9"
 dependencies = [
  "android_logger",
  "formply3d",
@@ -2136,7 +2136,7 @@ dependencies = [
 
 [[package]]
 name = "formply3d-ios"
-version = "1.0.8"
+version = "1.0.9"
 dependencies = [
  "formply3d",
  "log",
