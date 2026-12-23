@@ -484,7 +484,9 @@ mod tests {
     fn kept_paths_follow_the_moved_documents_folder() {
         let docs = std::path::Path::new("/private/var/mobile/Containers/Data/Application/NEU/Documents");
         let moved = |p: &str| super::moved_to(p, docs);
-        assert_eq!(moved("/private/var/mobile/Containers/Data/Application/ALT/Documents/Teile/Documents/Haken.formply"), format!("{}/Teile/Documents/Haken.formply", docs.display()));
+        // compared as paths: Windows, which runs this test too, joins with a backslash
+        let kept = moved("/private/var/mobile/Containers/Data/Application/ALT/Documents/Teile/Documents/Haken.formply");
+        assert_eq!(std::path::Path::new(&kept), docs.join("Teile/Documents/Haken.formply"));
         // everything outside the app's own folder stays: iCloud, temporary copies, a computer
         for other in ["/private/var/mobile/Library/Mobile Documents/com~apple~CloudDocs/Documents/Haken.formply", "/private/var/mobile/Containers/Data/Application/ALT/tmp/Documents/Haken.formply", "/Users/peter/Documents/Haken.formply"] {
             assert_eq!(moved(other), other);
