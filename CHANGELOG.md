@@ -2,9 +2,17 @@
 
 ## 1.0.10
 
+### Sync
+- Sync prüft zuerst, ob unter der Adresse wirklich ein FormPly3D Sync Server antwortet. Antwortet etwas anderes (falscher Port, Router, fremde Webseite), steht dort „Dies ist kein FormPly3D Sync Server.“, und weder Passwort noch Anmeldung werden gesendet.
+- Das Sync-Fenster fragt deshalb zuerst nur nach der Adresse und danach nach dem Konto. Gespeichert wird die Adresse erst, wenn der Server stimmt.
+- Auch vor jedem Abgleich wird geprüft. Dateien und Anmeldung bleiben erhalten, der Abgleich läuft von selbst weiter, sobald der richtige Server antwortet. Stimmt die gespeicherte Adresse nicht mehr, lässt sie sich nach „Pausieren“ ohne Abmelden ändern.
+- Nach „Pausieren“ oder „Abmelden“ ändert eine verspätete Antwort des Servers nichts mehr. Sie konnte die Anzeige überschreiben oder eine laufende Anmeldung noch abschließen.
+
 ### iPad
 - Sync: Nach einem Update der App meldete der Abgleich „Ordner nicht gefunden“ und blieb stehen. iPadOS verschiebt den Ordner der App bei jedem Update; FormPly3D nimmt jetzt immer den aktuellen.
 - „Zuletzt geöffnet“ zeigt die Designs auch nach einem Update der App.
+- Ein nach einem Update wiederhergestelltes Design lässt sich wieder normal speichern. Es zeigte noch auf den alten Ordner der App.
+- Das Sync-Fenster nennt den Ordner beim Namen statt mit dem internen Pfad. Auf Android stand dort „Auf meinem iPad“.
 
 ### Oberfläche
 - Die Links in „Über FormPly3D“ (Webseiten, Impressum, Datenschutz, Quellcode, Fehler melden, Lizenzen) und „Buy me a coffee“ öffnen den Browser. Bisher passierte beim Antippen nichts, auf keinem Gerät.

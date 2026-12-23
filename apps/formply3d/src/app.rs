@@ -850,7 +850,7 @@ impl eframe::App for FormPlyApp {
         }
         if matches!(self.sync.phase(), crate::sync_ui::Phase::Connecting | crate::sync_ui::Phase::Syncing) {
             ctx.request_repaint_after(std::time::Duration::from_millis(400));
-        } else if self.sync.running() {
+        } else if self.sync.busy() {
             ctx.request_repaint_after(std::time::Duration::from_secs(2));
         }
         let more = self.repaint > 0;

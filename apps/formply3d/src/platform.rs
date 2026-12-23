@@ -123,6 +123,30 @@ pub fn documents_dir() -> PathBuf {
     base.join("FormPly 3D")
 }
 
+/// A kept path to a design as it is now: iPadOS moves the app's folder with every update of the
+/// app, so a path kept before leads nowhere.
+pub fn own_path(path: &str) -> String {
+    moved_to(path, &documents_dir())
+}
+
+/// `path` under `docs` when it lies in the app's Documents folder of any install.
+fn moved_to(path: &str, docs: &std::path::Path) -> String {
+    let own = path.split_once("/Containers/Data/Application/").and_then(|(_, rest)| rest.split_once("/Documents/"));
+    match own {
+        Some((id, rest)) if !id.contains('/') => docs.join(rest).to_string_lossy().into_owned(),
+        _ => path.to_string(),
+    }
+}
+
+/// The designs folder of a tablet in the user's words: its real path says nothing.
+pub fn folder_shown() -> &'static str {
+    if cfg!(target_os = "android") {
+        t!("Speicher der App", "The app's storage")
+    } else {
+        t!("Auf meinem iPad › FormPly3D (in der Dateien-App)", "On My iPad › FormPly3D (in the Files app)")
+    }
+}
+
 /// The folder for settings, sync state and recovery data.
 pub fn config_dir() -> Option<PathBuf> {
     if cfg!(target_os = "ios") {
@@ -452,4 +476,18 @@ pub fn list_files(dir: &std::path::Path, exts: &[String]) -> Vec<PathBuf> {
     }
     out.sort_by_key(|p| std::cmp::Reverse(std::fs::metadata(p).and_then(|m| m.modified()).ok()));
     out
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn kept_paths_follow_the_moved_documents_folder() {
+        let docs = std::path::Path::new("/private/var/mobile/Containers/Data/Application/NEU/Documents");
+        let moved = |p: &str| super::moved_to(p, docs);
+        assert_eq!(moved("/private/var/mobile/Containers/Data/Application/ALT/Documents/Teile/Documents/Haken.formply"), format!("{}/Teile/Documents/Haken.formply", docs.display()));
+        // everything outside the app's own folder stays: iCloud, temporary copies, a computer
+        for other in ["/private/var/mobile/Library/Mobile Documents/com~apple~CloudDocs/Documents/Haken.formply", "/private/var/mobile/Containers/Data/Application/ALT/tmp/Documents/Haken.formply", "/Users/peter/Documents/Haken.formply"] {
+            assert_eq!(moved(other), other);
+        }
+    }
 }

@@ -68,6 +68,8 @@ pub struct SyncPanel {
     passphrase: String,
     pub status: Arc<Mutex<Status>>,
     worker: Option<Worker>,
+    /// Looks who answers at the address, before the form asks for the account.
+    look: Option<Worker>,
     /// The passphrase could be kept in the credential store.
     vault_ok: bool,
 }
@@ -80,6 +82,7 @@ impl SyncPanel {
             passphrase: String::new(),
             status: Arc::new(Mutex::new(Status::new(t!("Nicht verbunden", "Not connected")))),
             worker: None,
+            look: None,
             vault_ok: false,
         }
     }
@@ -161,11 +164,70 @@ impl SyncPanel {
         }
     }
 
+    /// The next step of the form: look at the address, or sign in and sync.
+    fn go(&mut self) {
+        if !self.asks_address() {
+            return self.start(true);
+        }
+        let a = &self.settings.account;
+        self.look = Some(Worker::look(APP, &a.server, &a.pin, self.status.clone(), crate::i18n::english));
+    }
+
+    /// Somebody works in the background: the window has to be drawn again for the result.
+    pub fn busy(&self) -> bool {
+        self.running() || self.looking()
+    }
+
+    fn looking(&self) -> bool {
+        self.look.as_ref().is_some_and(Worker::running)
+    }
+
+    fn asks_address(&self) -> bool {
+        let signed_in = self.settings.account.token.is_some();
+        self.status.lock().is_ok_and(|s| s.asks_address(signed_in))
+    }
+
+    /// The rows for the server and its fingerprint: locked while a sign-in belongs to them.
+    fn address_rows(&mut self, ui: &mut egui::Ui) {
+        let account = &mut self.settings.account;
+        let open = account.token.is_none() || self.status.lock().is_ok_and(|s| s.foreign);
+        ui.label("Server");
+        let server = ui.add_enabled(open, egui::TextEdit::singleline(&mut account.server).hint_text("nas.local:9090").desired_width(260.0));
+        ui.end_row();
+        ui.label(t!("Fingerabdruck", "Fingerprint"));
+        let pin = ui.add_enabled(open, egui::TextEdit::singleline(&mut account.pin).hint_text(t!("sha256:… (bei eigenem Zertifikat)", "sha256:… (for a self-signed certificate)")).desired_width(260.0));
+        ui.end_row();
+        if (server.changed() || pin.changed())
+            && let Ok(mut s) = self.status.lock()
+        {
+            s.address_changed();
+        }
+    }
+
+    /// The form's first step: only the address, until a FormPly3D Sync server answers there.
+    fn address_form(&mut self, ui: &mut egui::Ui) {
+        ui.add_enabled_ui(!self.looking(), |ui| {
+            egui::Grid::new("sync-form").num_columns(2).spacing([10.0, 8.0]).show(ui, |ui| self.address_rows(ui));
+            ui.add_space(6.0);
+            let next = Btn::main(t!("Weiter", "Next"), !self.settings.account.server.trim().is_empty(), Press::Go);
+            let sign_out = Btn::plain(t!("Abmelden", "Sign out"), Press::SignOut);
+            let buttons: &[Btn<Press>] = if self.settings.account.token.is_some() { &[sign_out, next] } else { &[next] };
+            match crate::app::centered_buttons(ui, buttons) {
+                Some(Press::Go) => self.go(),
+                Some(_) => self.sign_out(),
+                None => {}
+            }
+        });
+    }
+
     fn sign_out(&mut self) {
         self.worker = None;
         self.settings.account.sign_out(APP);
         self.passphrase.clear();
         self.settings.save();
+        if let Ok(mut s) = self.status.lock() {
+            s.address_changed();
+        }
         self.set(Phase::Off, t!("Abgemeldet", "Signed out"));
     }
 
@@ -194,7 +256,7 @@ impl SyncPanel {
             }
             if self.running() {
                 style::dim(ui, format!("{} @ {}", self.settings.account.user, self.settings.account.server));
-                style::dim(ui, tf!("Ordner: {}", "Folder: {}", self.settings.folder));
+                style::dim(ui, tf!("Ordner: {}", "Folder: {}", if crate::platform::MOBILE { crate::platform::folder_shown() } else { &self.settings.folder }));
                 let (old_server, design_bytes) = self.status.lock().map(|s| (s.old_server, s.usage.as_ref().map(|u| u.channel_or_total()))).unwrap_or_default();
                 if let Some(b) = design_bytes {
                     style::dim(ui, tf!("Designs: {}", "Designs: {}", megabytes(b)));
@@ -231,14 +293,12 @@ impl SyncPanel {
                 });
                 return;
             }
+            if self.asks_address() {
+                return self.address_form(ui);
+            }
             let signed_in = self.settings.account.token.is_some();
             egui::Grid::new("sync-form").num_columns(2).spacing([10.0, 8.0]).show(ui, |ui| {
-                ui.label("Server");
-                ui.add_enabled(!signed_in, egui::TextEdit::singleline(&mut self.settings.account.server).hint_text("nas.local:9090").desired_width(260.0));
-                ui.end_row();
-                ui.label(t!("Fingerabdruck", "Fingerprint"));
-                ui.add_enabled(!signed_in, egui::TextEdit::singleline(&mut self.settings.account.pin).hint_text(t!("sha256:… (bei eigenem Zertifikat)", "sha256:… (for a self-signed certificate)")).desired_width(260.0));
-                ui.end_row();
+                self.address_rows(ui);
                 ui.label(t!("Benutzer", "User"));
                 ui.add_enabled(!signed_in, egui::TextEdit::singleline(&mut self.settings.account.user).desired_width(260.0));
                 ui.end_row();
@@ -258,7 +318,7 @@ impl SyncPanel {
                     // an app on the iPad may only keep its own folder in step: the one the Files
                     // app shows as "FormPly3D"
                     self.settings.folder = default_folder();
-                    style::dim(ui, t!("Auf meinem iPad › FormPly3D (in der Dateien-App)", "On My iPad › FormPly3D (in the Files app)"));
+                    style::dim(ui, crate::platform::folder_shown());
                 } else {
                     ui.horizontal(|ui| {
                         ui.add(egui::TextEdit::singleline(&mut self.settings.folder).desired_width(200.0));
@@ -321,7 +381,7 @@ impl SyncPanel {
                 Some(true) => {
                     self.settings.account.pin = offer.pin.clone();
                     self.clear_offer();
-                    self.start(true);
+                    self.go();
                 }
                 None => {}
             }

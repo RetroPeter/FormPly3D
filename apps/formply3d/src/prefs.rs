@@ -101,9 +101,8 @@ impl Prefs {
     pub fn load() -> Prefs {
         let mut prefs: Prefs = Self::file().and_then(|p| std::fs::read(p).ok()).and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
         if crate::platform::MOBILE {
-            let docs = crate::platform::documents_dir();
             for p in &mut prefs.recent {
-                *p = moved_to(p, &docs);
+                *p = crate::platform::own_path(p);
             }
         }
         prefs
@@ -126,14 +125,6 @@ impl Prefs {
         self.recent.insert(0, path.to_string());
         self.recent.truncate(10);
         self.save();
-    }
-}
-
-/// `path` in the app's Documents folder as it is now: iPadOS moves it with every update.
-fn moved_to(path: &str, docs: &std::path::Path) -> String {
-    match path.split_once("/Documents/") {
-        Some((_, rest)) => docs.join(rest).to_string_lossy().into_owned(),
-        None => path.to_string(),
     }
 }
 
@@ -174,14 +165,4 @@ pub fn set_units(u: &str) {
 /// One of [`UNITS`]; anything else is millimetres.
 fn known_units(u: &str) -> &'static str {
     UNITS.iter().find(|(k, _)| *k == u).map_or("mm", |(k, _)| *k)
-}
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn recent_designs_follow_the_moved_documents_folder() {
-        let docs = std::path::Path::new("/c/NEU/Documents");
-        assert_eq!(super::moved_to("/c/ALT/Documents/Teile/Haken.formply", docs), "/c/NEU/Documents/Teile/Haken.formply");
-        assert_eq!(super::moved_to("/woanders/Haken.formply", docs), "/woanders/Haken.formply");
-    }
 }

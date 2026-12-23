@@ -259,6 +259,10 @@ impl FormPlyApp {
                     self.session = Session::default();
                     self.revision += 1;
                     if self.run("doc.recover", json!({ "id": id, "dir": dir, "discard": true }), t!("Wiederhergestellt", "Recovered")) {
+                        // or "Save" would write into a folder that is gone since an update
+                        if crate::platform::MOBILE && let Some(p) = &mut self.session.path {
+                            *p = crate::platform::own_path(p);
+                        }
                         self.view.request_fit();
                     }
                     self.recovery.retain(|e| e.id != id);
