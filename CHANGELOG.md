@@ -9,7 +9,7 @@
 - Eine in IPv6 verpackte IPv4-Adresse (::ffff:192.168.1.5) gilt nicht mehr als eigenes Netz.
 
 ### Allgemein
-- Die Versionsnummer springt auf 1.6.0: Alle Projekte tragen ab jetzt dieselbe.
+- Großer Versionssprung auf 1.6.0 wegen umfangreicher Änderungen am Code.
 - Die Workflows auf GitHub heißen „FormPly3D Windows“, „FormPly3D Mac“, „FormPly3D Android“ und „FormPly3D iPad“, ihre Läufe „Version v1.6.0 - FormPly3D Windows“ usw.
 
 ## 1.0.10
