@@ -11,9 +11,9 @@ impl FormPlyApp {
         // its rows need, and only where the screen is too low for them all do they scroll
         let room = ctx.content_rect();
         let tall = (room.height() - 96.0).max(200.0);
-        egui::Window::new(t!("Einstellungen", "Settings")).open(&mut open).collapsible(false).resizable(false).default_width(720.0).anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
-            .constrain_to(room)
-            .show(ctx, |ui| {
+        let window = egui::Window::new(t!("Einstellungen", "Settings")).collapsible(false).resizable(false).default_width(720.0).anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
+            .constrain_to(room);
+        style::window_over(ctx, "settings", &mut open, window, |ui| {
             egui::ScrollArea::vertical().max_height(tall).min_scrolled_height(tall).show(ui, |ui| {
                 // the whole width of the window, so the lines between the settings reach both edges
                 ui.set_width(ui.available_width());
@@ -135,7 +135,7 @@ impl FormPlyApp {
 
     pub(super) fn shortcuts_window(&mut self, ctx: &egui::Context) {
         let mut open = self.is_open(Panel::Shortcuts);
-        egui::Window::new(t!("Tastenkürzel", "Shortcuts")).open(&mut open).collapsible(false).resizable(false).default_width(380.0).anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| {
+        style::window_over(ctx, "shortcuts", &mut open, egui::Window::new(t!("Tastenkürzel", "Shortcuts")).collapsible(false).resizable(false).default_width(380.0).anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0]), |ui| {
             egui::Grid::new("keys").num_columns(2).spacing([24.0, 6.0]).striped(true).show(ui, |ui| {
                 for (k, what) in [
                     (t!("Strg+N", "Ctrl+N"), t!("Neues Design", "New design")),
@@ -238,7 +238,7 @@ impl FormPlyApp {
         let mut open = self.is_open(Panel::About);
         // as tall as the screen allows: egui would otherwise keep a scrolled window small
         let tall = (ctx.content_rect().height() - 160.0).max(200.0);
-        egui::Window::new(t!("Über FormPly3D", "About FormPly3D")).open(&mut open).collapsible(false).resizable(false).default_width(600.0).max_width(600.0).anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| {
+        style::window_over(ctx, "about", &mut open, egui::Window::new(t!("Über FormPly3D", "About FormPly3D")).collapsible(false).resizable(false).default_width(600.0).max_width(600.0).anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0]), |ui| {
             egui::ScrollArea::vertical().max_height(tall).min_scrolled_height(tall).show(ui, |ui| {
                 ui.vertical_centered(about_body);
             });

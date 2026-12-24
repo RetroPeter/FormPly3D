@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.6.1
+
+### Allgemein
+- Einstellungen, Tipps, Tastenkürzel und „Über FormPly3D“ schließen sich mit einem Tipp oder Klick neben das Fenster. Dahinter löst dieser Tipp nichts mehr aus: Wer bisher das X knapp verfehlte, drückte den Knopf darunter (zum Beispiel „Importieren …“), und das Fenster blieb offen. Das Sync-Fenster und das Referenzbild schließen sich weiter nur mit dem X.
+
 ## 1.6.0
 
 ### Sync

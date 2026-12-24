@@ -160,7 +160,7 @@ impl FormPlyApp {
         });
         // on a tablet as high as three quarters of the screen
         let tall = if crate::platform::MOBILE { (ctx.content_rect().height() * 0.75).max(450.0) } else { 450.0 };
-        egui::Window::new(t!("Tipps", "Tips")).open(&mut open).collapsible(false).resizable(false).auto_sized().anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| {
+        style::window_over(ctx, "tips", &mut open, egui::Window::new(t!("Tipps", "Tips")).collapsible(false).resizable(false).auto_sized().anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0]), |ui| {
             // as high as the list shows (the line between list and text would fill the screen)
             ui.set_max_height(tall);
             ui.horizontal_top(|ui| {
