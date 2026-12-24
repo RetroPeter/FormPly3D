@@ -1,7 +1,8 @@
-name: iPad-Store
+name: FormPly3D iPad
+run-name: ${{ github.ref_type == 'tag' && format('Version {0}', github.ref_name) || github.ref_name }} - FormPly3D iPad
 
 # Signed iPad app for the App Store, uploaded to TestFlight. Runs when a release is published
-# on GitHub, or by hand (Actions > iPad-Store > Run workflow). The IPA is also kept as a
+# on GitHub, or by hand (Actions > FormPly3D iPad > Run workflow). The IPA is also kept as a
 # download. Build number = run number of this workflow, so every upload has a new one.
 on:
   release:

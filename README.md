@@ -135,8 +135,8 @@ Ergebnis in `dist/windows/`: `FormPly3D.exe` und `FormPly3D-Setup-<Version>.exe`
 selbst läuft das Skript in der Git Bash (mit `TARGET=x86_64-pc-windows-msvc` und installiertem
 NSIS).
 
-Auf GitHub baut **Actions › Windows-Build › Run workflow** die Tests und die Exe,
-**Actions › Mac-Build › Run workflow** die DMG; das Ergebnis liegt danach als Download beim Lauf.
+Auf GitHub baut **Actions › FormPly3D Windows › Run workflow** die Tests und die Exe,
+**Actions › FormPly3D Mac › Run workflow** die DMG; das Ergebnis liegt danach als Download beim Lauf.
 
 ### Mac
 

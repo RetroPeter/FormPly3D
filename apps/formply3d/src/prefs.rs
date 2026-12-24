@@ -113,8 +113,13 @@ impl Prefs {
             if let Some(d) = p.parent() {
                 let _ = std::fs::create_dir_all(d);
             }
+            // into a copy that then replaces the file (as in the Vault): a crash while writing
+            // must not leave half a file, which would read as "no settings"
             if let Ok(b) = serde_json::to_vec_pretty(self) {
-                let _ = std::fs::write(p, b);
+                let tmp = p.with_extension("json.tmp");
+                if std::fs::write(&tmp, b).is_ok() {
+                    let _ = std::fs::rename(tmp, p);
+                }
             }
         }
     }

@@ -1,5 +1,16 @@
 # Änderungen
 
+## 1.6.0
+
+### Sync
+- Eine Datei, deren Name sich auf einem Gerät nicht anlegen lässt, hält den Abgleich dort nicht mehr auf. Das betrifft unter Windows Namen mit ? oder :, sehr lange Namen und eine Datei, die dort steht, wo ihr Ordner hingehört. Bisher blieb jeder Lauf an dieser Datei stehen: Nichts Neueres kam an, nichts ging hoch. Jetzt wird sie auf diesem Gerät übersprungen und im Protokoll mit Namen genannt.
+- Die Einstellungen des Abgleichs (sync.json) und der App (app.json) werden in eine Kopie geschrieben, die dann die Datei ersetzt. Ein Absturz mitten im Schreiben hinterlässt die alten Einstellungen statt einer halben Datei, die wie „keine Einstellungen“ gelesen würde.
+- Eine in IPv6 verpackte IPv4-Adresse (::ffff:192.168.1.5) gilt nicht mehr als eigenes Netz.
+
+### Allgemein
+- Die Versionsnummer springt auf 1.6.0: Alle Projekte tragen ab jetzt dieselbe.
+- Die Workflows auf GitHub heißen „FormPly3D Windows“, „FormPly3D Mac“, „FormPly3D Android“ und „FormPly3D iPad“, ihre Läufe „Version v1.6.0 - FormPly3D Windows“ usw.
+
 ## 1.0.10
 
 ### Sync
