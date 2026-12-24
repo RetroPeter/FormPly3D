@@ -6,7 +6,7 @@ members = ["apps/formply3d", "apps/formply3d-ios", "apps/formply3d-android"]
 exclude = ["third_party", "server"]
 
 [workspace.package]
-version = "1.0.10"
+version = "1.6.0"
 edition = "2024"
 license = "AGPL-3.0-or-later"
 rust-version = "1.95"

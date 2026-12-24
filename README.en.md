@@ -127,8 +127,8 @@ tools and versions are listed in [`BAUEN.md`](BAUEN.md) (German).
 Output in `dist/windows/`: `FormPly3D.exe` and `FormPly3D-Setup-<version>.exe`. On Windows itself
 the script runs in Git Bash (with `TARGET=x86_64-pc-windows-msvc` and NSIS installed).
 
-On GitHub, **Actions › Windows-Build › Run workflow** runs the tests and builds the exe,
-**Actions › Mac-Build › Run workflow** the DMG; the result is then a download on that run.
+On GitHub, **Actions › FormPly3D Windows › Run workflow** runs the tests and builds the exe,
+**Actions › FormPly3D Mac › Run workflow** the DMG; the result is then a download on that run.
 
 ### Mac
 

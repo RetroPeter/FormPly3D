@@ -1,8 +1,9 @@
-name: Android-Build
+name: FormPly3D Android
+run-name: ${{ github.ref_type == 'tag' && format('Version {0}', github.ref_name) || github.ref_name }} - FormPly3D Android
 
 # Publishing a release on GitHub builds the APK for Android phones and tablets (arm64), signed
 # with the release key, and attaches it with its checksum to that release.
-# By hand (Actions > Android-Build > Run workflow) it builds the same APK as an artifact only.
+# By hand (Actions > FormPly3D Android > Run workflow) it builds the same APK as an artifact only.
 on:
   release:
     types: [published]
