@@ -81,16 +81,16 @@ impl FormPlyApp {
         let at = |a: &Anchor| self.view.project(cad_record::Vec3::new(a.at()[0], a.at()[1], a.at()[2]));
         let hover = painter.ctx().input(|i| i.pointer.hover_pos()).filter(|_| self.view.hovered);
         match hover.and_then(|p| self.anchor_at(p, corners)) {
-            Some(Anchor::Face(f)) => self.view.draw_face(painter, &f, style::ACCENT.gamma_multiply(0.25)),
+            Some(Anchor::Face(f)) => self.view.draw_face(painter, &f, style::pal().accent.gamma_multiply(0.25)),
             Some(a) => {
                 if let Some(p) = at(&a) {
-                    painter.circle_stroke(p, 7.0, egui::Stroke::new(2.0, style::ACCENT.gamma_multiply(0.6)));
+                    painter.circle_stroke(p, 7.0, egui::Stroke::new(2.0, style::pal().accent.gamma_multiply(0.6)));
                 }
             }
             None => {}
         }
         if let Some(p) = picked.and_then(at) {
-            painter.circle_filled(p, 4.0, style::ACCENT);
+            painter.circle_filled(p, 4.0, style::pal().accent);
         }
     }
 
@@ -121,8 +121,8 @@ impl FormPlyApp {
         }
         self.paint_construction_planes(painter);
         let half = 70.0 * self.view.mm_per_point();
-        let edge = |seen: bool| egui::Stroke::new(1.4, style::ACCENT.gamma_multiply(if seen { 0.85 } else { 0.3 }));
-        let name = |at: egui::Pos2, text: &str| painter.text(at + egui::vec2(6.0, -4.0), egui::Align2::LEFT_BOTTOM, feature_name(text), egui::FontId::proportional(11.5), style::ACCENT);
+        let edge = |seen: bool| egui::Stroke::new(1.4, style::pal().accent.gamma_multiply(if seen { 0.85 } else { 0.3 }));
+        let name = |at: egui::Pos2, text: &str| painter.text(at + egui::vec2(6.0, -4.0), egui::Align2::LEFT_BOTTOM, feature_name(text), egui::FontId::proportional(11.5), style::pal().accent);
         for (_, label, origin, dir) in cad_engine::view::construction_axes(&self.session) {
             let len = dir.dot(dir).sqrt();
             if len < 1e-12 {
@@ -157,7 +157,7 @@ impl FormPlyApp {
             }
             painter.circle_filled(at, 2.5, edge(*seen).color);
             // below right: an axis's name may stand above right of the same spot
-            painter.text(at + egui::vec2(6.0, 4.0), egui::Align2::LEFT_TOP, feature_name(label), egui::FontId::proportional(11.5), style::ACCENT);
+            painter.text(at + egui::vec2(6.0, 4.0), egui::Align2::LEFT_TOP, feature_name(label), egui::FontId::proportional(11.5), style::pal().accent);
         }
     }
 
@@ -166,8 +166,8 @@ impl FormPlyApp {
     fn paint_construction_planes(&self, painter: &egui::Painter) {
         const CELLS: usize = 6;
         let half = 70.0 * self.view.mm_per_point();
-        let fill = style::ACCENT.gamma_multiply(0.08);
-        let edge = egui::Stroke::new(1.2, style::ACCENT.gamma_multiply(0.7));
+        let fill = style::pal().accent.gamma_multiply(0.08);
+        let edge = egui::Stroke::new(1.2, style::pal().accent.gamma_multiply(0.7));
         for (_, name, plane) in cad_engine::view::construction_planes(&self.session) {
             // a point of the plane at (u, v) in -1..1
             let at = |u: f64, v: f64| plane.origin + plane.x * (u * half) + plane.y * (v * half);
@@ -196,7 +196,7 @@ impl FormPlyApp {
                 }
             }
             if seen[(CELLS - 1) * CELLS] && let Some(corner) = self.view.project(at(-1.0, 1.0)) {
-                painter.text(corner + egui::vec2(4.0, -2.0), egui::Align2::LEFT_BOTTOM, feature_name(&name), egui::FontId::proportional(11.5), style::ACCENT);
+                painter.text(corner + egui::vec2(4.0, -2.0), egui::Align2::LEFT_BOTTOM, feature_name(&name), egui::FontId::proportional(11.5), style::pal().accent);
             }
         }
     }

@@ -40,7 +40,7 @@ fn tile(ui: &mut egui::Ui, name: &str, when: &str, tex: Option<&egui::TextureHan
     let (rect, resp) = ui.allocate_exact_size(size, egui::Sense::click());
     let hot = resp.hovered();
     let p = ui.painter_at(rect);
-    p.rect_filled(rect, 12.0, if hot { style::ACCENT.gamma_multiply(0.08) } else { style::PANEL });
+    p.rect_filled(rect, 12.0, if hot { style::pal().accent.gamma_multiply(0.08) } else { style::pal().panel });
     let pic = egui::Rect::from_min_size(rect.min + egui::vec2(6.0, 6.0), egui::vec2(size.x - 12.0, 96.0));
     match tex {
         Some(tex) => {
@@ -51,15 +51,15 @@ fn tile(ui: &mut egui::Ui, name: &str, when: &str, tex: Option<&egui::TextureHan
             p.add(egui::epaint::RectShape::filled(pic, 8.0, egui::Color32::WHITE).with_texture(tex.id(), uv));
         }
         None => {
-            p.rect_filled(pic, 8.0, style::PANEL_SOFT);
-            crate::icons::paint(&p, egui::Rect::from_center_size(pic.center(), egui::vec2(34.0, 34.0)), Icon::Open, style::LINE);
+            p.rect_filled(pic, 8.0, style::pal().panel_soft);
+            crate::icons::paint(&p, egui::Rect::from_center_size(pic.center(), egui::vec2(34.0, 34.0)), Icon::Open, style::pal().line);
         }
     }
-    p.rect_stroke(rect, 12.0, egui::Stroke::new(1.0, if hot { style::ACCENT } else { style::LINE }), egui::StrokeKind::Inside);
-    let title = p.layout(name.to_string(), egui::FontId::proportional(13.5), style::TEXT, size.x - 24.0);
+    p.rect_stroke(rect, 12.0, egui::Stroke::new(1.0, if hot { style::pal().accent } else { style::pal().line }), egui::StrokeKind::Inside);
+    let title = p.layout(name.to_string(), egui::FontId::proportional(13.5), style::pal().text, size.x - 24.0);
     let title_h = title.size().y.min(18.0);
-    p.with_clip_rect(egui::Rect::from_min_size(egui::pos2(rect.min.x + 12.0, rect.min.y + 108.0), egui::vec2(size.x - 24.0, 18.0))).galley(egui::pos2(rect.min.x + 12.0, rect.min.y + 108.0), title, style::TEXT);
-    p.text(egui::pos2(rect.min.x + 12.0, rect.min.y + 110.0 + title_h), egui::Align2::LEFT_TOP, when, egui::FontId::proportional(11.0), style::TEXT_DIM);
+    p.with_clip_rect(egui::Rect::from_min_size(egui::pos2(rect.min.x + 12.0, rect.min.y + 108.0), egui::vec2(size.x - 24.0, 18.0))).galley(egui::pos2(rect.min.x + 12.0, rect.min.y + 108.0), title, style::pal().text);
+    p.text(egui::pos2(rect.min.x + 12.0, rect.min.y + 110.0 + title_h), egui::Align2::LEFT_TOP, when, egui::FontId::proportional(11.0), style::pal().text_dim);
     resp.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
@@ -69,10 +69,10 @@ fn new_tile(ui: &mut egui::Ui) -> egui::Response {
     let p = ui.painter_at(rect);
     let r = rect.shrink(1.0);
     let corners = [r.left_top(), r.right_top(), r.right_bottom(), r.left_bottom(), r.left_top()];
-    let color = if resp.hovered() { style::ACCENT } else { egui::Color32::from_rgb(0xC9, 0xCD, 0xD3) };
+    let color = if resp.hovered() { style::pal().accent } else { style::pal().line_strong };
     p.extend(egui::Shape::dashed_line(&corners, egui::Stroke::new(1.5, color), 6.0, 4.0));
-    icons::paint(&p, egui::Rect::from_center_size(rect.center() - egui::vec2(0.0, 14.0), egui::vec2(30.0, 30.0)), Icon::New, style::ACCENT);
-    p.text(rect.center() + egui::vec2(0.0, 20.0), egui::Align2::CENTER_CENTER, t!("Neues Design", "New design"), egui::FontId::proportional(14.5), style::ACCENT);
+    icons::paint(&p, egui::Rect::from_center_size(rect.center() - egui::vec2(0.0, 14.0), egui::vec2(30.0, 30.0)), Icon::New, style::pal().accent);
+    p.text(rect.center() + egui::vec2(0.0, 20.0), egui::Align2::CENTER_CENTER, t!("Neues Design", "New design"), egui::FontId::proportional(14.5), style::pal().accent);
     resp.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
@@ -90,8 +90,8 @@ impl FormPlyApp {
     pub(super) fn projects_page(&mut self, ui: &mut egui::Ui) {
         let full = ui.max_rect();
         let side = egui::Rect::from_min_size(full.min, egui::vec2(SIDEBAR, full.height()));
-        ui.painter().rect_filled(side, 0.0, style::PANEL);
-        ui.painter().vline(side.right(), side.y_range(), egui::Stroke::new(1.0, style::LINE));
+        ui.painter().rect_filled(side, 0.0, style::pal().panel);
+        ui.painter().vline(side.right(), side.y_range(), egui::Stroke::new(1.0, style::pal().line));
         let mut act = None;
         let (state, color) = self.sync.state();
         ui.scope_builder(egui::UiBuilder::new().max_rect(side.shrink2(egui::vec2(16.0, 20.0))), |ui| {
@@ -107,7 +107,7 @@ impl FormPlyApp {
             ui.with_layout(egui::Layout::bottom_up(egui::Align::Min), |ui| {
                 ui.spacing_mut().item_spacing.y = 8.0;
                 for (icon, label, panel) in [(Icon::Info, t!("Über FormPly3D", "About FormPly3D"), Panel::About), (Icon::Settings, t!("Einstellungen", "Settings"), Panel::Settings), (Icon::Tips, t!("Tipps", "Tips"), Panel::Tips)] {
-                    if style::pill_button(ui, (super::bars::icon_atom(icon, style::ICON), label)).clicked() {
+                    if style::pill_button(ui, (super::bars::icon_atom(icon, style::pal().icon), label)).clicked() {
                         act = Some(Act::Panel(panel));
                     }
                 }

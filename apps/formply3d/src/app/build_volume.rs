@@ -90,7 +90,7 @@ impl FormPlyApp {
         let fit = self.model_size().map(|m| too_large(overhang(m, v)));
         let too_big = fit.as_ref().is_some_and(Option::is_some);
         // green while it fits, the accent red when it does not
-        let col = if too_big { style::ACCENT } else { style::OK };
+        let col = if too_big { style::pal().accent } else { style::pal().ok };
         let (hx, hy) = (v[0] / 2.0, v[1] / 2.0);
         let corners = [[-hx, -hy], [hx, -hy], [hx, hy], [-hx, hy]];
         let at = |c: [f64; 2], z: f64| self.view.project(Vec3::new(c[0], c[1], z));

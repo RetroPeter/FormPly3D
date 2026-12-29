@@ -58,9 +58,9 @@ impl Iso {
 }
 
 pub(super) fn stroke() -> Stroke {
-    Stroke::new(1.3, style::ACCENT)
+    Stroke::new(1.3, style::pal().accent)
 }
 
 pub(super) fn fill() -> egui::Color32 {
-    egui::Color32::from_rgb(246, 226, 230)
+    style::pal().art_fill
 }

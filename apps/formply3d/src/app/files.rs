@@ -120,7 +120,7 @@ impl FormPlyApp {
                 for f in &files {
                     let rel = f.strip_prefix(&dir).unwrap_or(f).to_string_lossy().to_string();
                     let when = std::fs::metadata(f).and_then(|m| m.modified()).ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| tf!("vor {}", "{} ago", ago(d.as_secs()))).unwrap_or_default();
-                    let row = ui.add(egui::Button::new(egui::RichText::new(&rel).size(15.0)).right_text(egui::RichText::new(when).color(style::TEXT_DIM)).min_size(egui::vec2(ui.available_width(), 40.0)));
+                    let row = ui.add(egui::Button::new(egui::RichText::new(&rel).size(15.0)).right_text(egui::RichText::new(when).color(style::pal().text_dim)).min_size(egui::vec2(ui.available_width(), 40.0)));
                     if row.clicked() {
                         chosen = Some(f.to_string_lossy().to_string());
                     }
@@ -387,7 +387,7 @@ impl FormPlyApp {
     /// of the design's menu). The iPad starts no app this way: see [`FormPlyApp::print_file`].
     pub(super) fn slicer_menu(&mut self, ui: &mut egui::Ui) {
         ui.set_min_width(260.0);
-        ui.label(egui::RichText::new(t!("An Slicer senden", "Send to slicer")).size(11.0).color(style::TEXT_DIM));
+        ui.label(egui::RichText::new(t!("An Slicer senden", "Send to slicer")).size(11.0).color(style::pal().text_dim));
         let mut send: Option<(Option<std::path::PathBuf>, String)> = None;
         match self.slicers.get() {
             None => {

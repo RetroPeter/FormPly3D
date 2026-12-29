@@ -70,18 +70,18 @@ impl FormPlyApp {
                 let item = |ui: &mut egui::Ui, pick: &mut Option<Pick>, icon: Icon, text: &str, what: Pick, danger: bool| {
                     let (r, resp) = ui.allocate_exact_size(egui::vec2(MENU_W, 30.0), egui::Sense::click());
                     if resp.hovered() {
-                        ui.painter().rect_filled(r, 7.0, if danger { style::ACCENT_SOFT } else { style::PANEL_SOFT });
+                        ui.painter().rect_filled(r, 7.0, if danger { style::pal().accent_soft } else { style::pal().panel_soft });
                     }
-                    let color = if danger { style::ACCENT } else { style::ICON };
+                    let color = if danger { style::pal().accent } else { style::pal().icon };
                     icons::paint(ui.painter(), egui::Rect::from_center_size(r.left_center() + egui::vec2(16.0, 0.0), egui::vec2(18.0, 18.0)), icon, color);
-                    ui.painter().text(r.left_center() + egui::vec2(34.0, 0.0), egui::Align2::LEFT_CENTER, text, egui::FontId::proportional(13.0), if danger { style::ACCENT } else { style::TEXT });
+                    ui.painter().text(r.left_center() + egui::vec2(34.0, 0.0), egui::Align2::LEFT_CENTER, text, egui::FontId::proportional(13.0), if danger { style::pal().accent } else { style::pal().text });
                     if resp.clicked() {
                         *pick = Some(what);
                     }
                 };
                 match &menu.body {
                     Some((body, _)) => {
-                        ui.label(egui::RichText::new(feature_name(body)).strong().size(12.5).color(style::TEXT_DIM));
+                        ui.label(egui::RichText::new(feature_name(body)).strong().size(12.5).color(style::pal().text_dim));
                         ui.add_space(2.0);
                         if menu.face.as_ref().is_some_and(|(_, flat)| *flat) {
                             item(ui, &mut pick, Icon::Sketch, t!("Skizze auf dieser Fläche", "Sketch on this face"), Pick::SketchHere, false);
@@ -99,7 +99,7 @@ impl FormPlyApp {
                                 let Some(col) = super::body_list::hex_color(hex) else { continue };
                                 let (r, b) = ui.allocate_exact_size(egui::vec2(16.0, 22.0), egui::Sense::click());
                                 ui.painter().circle_filled(r.center(), 7.0, col);
-                                ui.painter().circle_stroke(r.center(), 7.0, egui::Stroke::new(if b.hovered() { 2.0 } else { 1.0 }, if b.hovered() { style::ACCENT } else { style::LINE }));
+                                ui.painter().circle_stroke(r.center(), 7.0, egui::Stroke::new(if b.hovered() { 2.0 } else { 1.0 }, if b.hovered() { style::pal().accent } else { style::pal().line }));
                                 if b.on_hover_text(name).clicked() {
                                     pick = Some(Pick::Color(hex, name.get()));
                                 }

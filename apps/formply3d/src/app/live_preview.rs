@@ -111,6 +111,8 @@ impl FormPlyApp {
                 log::info!("Vorschau: Kopie des Designs {} ms", copied.elapsed().as_millis());
             }
             let cam = self.view.cam;
+            // a preview shows solid bodies, whatever look the model is in
+            let palette = style::scene_palette(false);
             let (tx, rx) = channel();
             let cmd = cmd.to_string();
             let waker = ctx.clone();
@@ -119,7 +121,7 @@ impl FormPlyApp {
                 // a round that does not fit: how large one may be, worked out on the same copy
                 let result = scratch.execute(&cmd, &params).map_err(|e| largest_round(&mut scratch, &cmd, &params).map_or(e.to_string(), too_large));
                 let worked = start.elapsed();
-                let result = result.and_then(|_| cad_engine::view::scene(&scratch, &cam).map_err(|e| e.to_string()));
+                let result = result.and_then(|_| cad_engine::view::scene_with_palette(&scratch, &cam, &scratch.section, cad_engine::view::world_curve_parts, &palette).map_err(|e| e.to_string()));
                 log::info!("Vorschau {cmd}: {} ms gerechnet, {} ms Bild", worked.as_millis(), (start.elapsed() - worked).as_millis());
                 let _ = tx.send(result);
                 // wake the window: it may be idle (no pointer moving) while this ran
@@ -138,13 +140,13 @@ impl FormPlyApp {
             return;
         }
         let (text, color) = if let Some(e) = &self.live.error {
-            (tf!("geht so nicht: {}", "won't work: {}", short_error(e)), style::ACCENT)
+            (tf!("geht so nicht: {}", "won't work: {}", short_error(e)), style::pal().accent)
         } else if self.live.busy() {
-            (t!("Vorschau wird berechnet …", "Working out the preview …").to_string(), style::TEXT_DIM)
+            (t!("Vorschau wird berechnet …", "Working out the preview …").to_string(), style::pal().text_dim)
         } else if self.live.showing() {
-            (t!("Vorschau · erst mit Fertig übernommen", "Preview · taken only with Done").to_string(), style::OK)
+            (t!("Vorschau · erst mit Fertig übernommen", "Preview · taken only with Done").to_string(), style::pal().ok)
         } else {
-            (String::new(), style::TEXT_DIM)
+            (String::new(), style::pal().text_dim)
         };
         // a slot of steady width: the bar is centred, and a label growing or shrinking would
         // move the buttons next to it away under the pointer

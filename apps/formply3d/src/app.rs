@@ -353,6 +353,7 @@ impl FormPlyApp {
         style::install(&cc.egui_ctx);
         let prefs = crate::prefs::Prefs::load();
         crate::i18n::set_english(prefs.language == "en");
+        cc.egui_ctx.set_theme(prefs.theme);
         let adapter = crate::viewport::install(cc, prefs.msaa);
         let gpu = adapter.is_some();
         let mut app = FormPlyApp {
@@ -691,6 +692,10 @@ impl eframe::App for FormPlyApp {
         if crate::platform::MOBILE {
             style::fit(&ctx);
         }
+        // the 3D view is drawn anew in the colours of a look just switched to
+        if style::follow(&ctx) {
+            self.view.stale = true;
+        }
         self.poll_job(&ctx);
         // closing with unsaved changes asks first (Speichern / Nicht speichern / Abbrechen)
         if ctx.input(|i| i.viewport().close_requested()) && self.session.is_dirty() && !self.quitting {
@@ -806,7 +811,7 @@ impl eframe::App for FormPlyApp {
 
         if self.start_page {
             self.help_for = None;
-            egui::CentralPanel::default().frame(egui::Frame::new().fill(style::VIEW_TOP)).show(ui, |ui| self.projects_page(ui));
+            egui::CentralPanel::default().frame(egui::Frame::new().fill(style::pal().view_top)).show(ui, |ui| self.projects_page(ui));
         } else if self.design_view(ui, &ctx, cpu_ms) {
             return;
         }

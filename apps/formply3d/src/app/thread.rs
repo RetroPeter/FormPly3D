@@ -149,7 +149,7 @@ impl FormPlyApp {
             for tri in self.view.face_triangles(&t.face) {
                 let pts: Vec<egui::Pos2> = tri.iter().filter_map(|p| self.view.project(*p)).collect();
                 if pts.len() == 3 {
-                    painter.add(egui::Shape::convex_polygon(pts, style::ACCENT.gamma_multiply(0.22), egui::Stroke::NONE));
+                    painter.add(egui::Shape::convex_polygon(pts, style::pal().accent.gamma_multiply(0.22), egui::Stroke::NONE));
                 }
             }
         }
@@ -169,7 +169,7 @@ impl FormPlyApp {
                     ui.label(egui::RichText::new(t!("Gewinde: Welle oder Bohrung antippen", "Thread: tap a shaft or hole")).strong());
                 }
                 Some(t) => {
-                    ui.label(egui::RichText::new(t!("Gewinde", "Thread")).strong().color(style::ACCENT));
+                    ui.label(egui::RichText::new(t!("Gewinde", "Thread")).strong().color(style::pal().accent));
                     let names: Vec<&str> = std::iter::once(t!("Automatisch", "Automatic")).chain(SIZES).chain(std::iter::once(t!("Eigenes …", "Custom …"))).collect();
                     combo(ui, "threadsize", &mut t.size, &names);
                     if t.size > SIZES.len() {

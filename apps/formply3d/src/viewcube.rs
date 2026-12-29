@@ -99,7 +99,7 @@ pub fn hit(cam: &Camera, view: egui::Rect, pos: egui::Pos2) -> Option<[f64; 3]> 
 pub fn paint(painter: &egui::Painter, cam: &Camera, view: egui::Rect, hover: Option<egui::Pos2>) {
     let c = rect(view).center();
     let hot = hover.and_then(|p| hit(cam, view, p));
-    let line = egui::Stroke::new(1.0, style::TEXT_DIM.gamma_multiply(0.55));
+    let line = egui::Stroke::new(1.0, style::pal().text_dim.gamma_multiply(0.55));
     // X, Y and Z along the edges from the corner at the origin side: under the cube first, so
     // edges at the back stay hidden, then the edges in sight again on top
     let o = project(cam, c, [-1.0, -1.0, -1.0]);
@@ -117,18 +117,19 @@ pub fn paint(painter: &egui::Painter, cam: &Camera, view: egui::Rect, hover: Opt
         let corner = |a: f64, b: f64| project(cam, c, [0, 1, 2].map(|k| n[k] + u[k] * a + w[k] * b));
         let quad = vec![corner(-1.0, -1.0), corner(1.0, -1.0), corner(1.0, 1.0), corner(-1.0, 1.0)];
         // lighter the more it faces the viewer
-        let shade = (222.0 + 30.0 * facing) as u8;
+        let [away, facing_us] = style::pal().cube.map(f64::from);
+        let shade = (away + (facing_us - away) * facing) as u8;
         painter.add(egui::Shape::convex_polygon(quad, egui::Color32::from_rgba_unmultiplied(shade, shade, shade.saturating_add(3), 245), line));
         if let Some(h) = hot {
             for cell in cells(cam, c, side) {
                 if cell.dir == h {
-                    painter.add(egui::Shape::convex_polygon(cell.poly, style::ACCENT.gamma_multiply(0.35), egui::Stroke::NONE));
+                    painter.add(egui::Shape::convex_polygon(cell.poly, style::pal().accent.gamma_multiply(0.35), egui::Stroke::NONE));
                 }
             }
         }
         if facing > 0.35 {
             let size = (8.0 + 4.0 * facing) as f32;
-            let col = style::TEXT.gamma_multiply((0.35 + 0.65 * facing) as f32);
+            let col = style::pal().text.gamma_multiply((0.35 + 0.65 * facing) as f32);
             painter.text(corner(0.0, 0.0), egui::Align2::CENTER_CENTER, label, egui::FontId::proportional(size), col);
         }
     }

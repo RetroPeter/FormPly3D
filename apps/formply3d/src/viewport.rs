@@ -102,6 +102,8 @@ pub struct View {
     pub gesture: Option<ViewGesture>,
     /// How the bodies are drawn.
     pub style: Look,
+    /// The colour the model's edges were last built in: what tells them from the other lines.
+    edge: cad_view::Rgb,
 }
 
 /// How the bodies are drawn: solid, as see-through glass, or only their edges.
@@ -145,7 +147,7 @@ pub struct EdgePick {
 
 impl View {
     pub fn new(gpu: bool) -> View {
-        View { cam: Camera::default(), scene: None, key: 1, slot: Arc::new(Mutex::new(None)), gpu, stale: true, fit_pending: true, last_error: None, rect: egui::Rect::NOTHING, clicked_at: None, context_at: None, bare: false, hovered: false, lock_orbit: false, drag_is_tap: false, previewing: false, images: Vec::new(), face_cache: Recent::default(), sight_cache: Recent::default(), axes_cache: Recent::default(), bvh: std::cell::RefCell::new(None), last_cam: [0; 14], moving: false, grid_at: (0.0, vec3(0.0, 0.0, 0.0)), swipe: None, two_tap: None, twist: (0.0, false), anim: None, gesture: None, style: Look::Shaded }
+        View { cam: Camera::default(), scene: None, key: 1, slot: Arc::new(Mutex::new(None)), gpu, stale: true, fit_pending: true, last_error: None, rect: egui::Rect::NOTHING, clicked_at: None, context_at: None, bare: false, hovered: false, lock_orbit: false, drag_is_tap: false, previewing: false, images: Vec::new(), face_cache: Recent::default(), sight_cache: Recent::default(), axes_cache: Recent::default(), bvh: std::cell::RefCell::new(None), last_cam: [0; 14], moving: false, grid_at: (0.0, vec3(0.0, 0.0, 0.0)), swipe: None, two_tap: None, twist: (0.0, false), anim: None, gesture: None, style: Look::Shaded, edge: cad_engine::view::colors::EDGE }
     }
 
     pub fn request_fit(&mut self) {
@@ -183,8 +185,10 @@ impl View {
 
     fn rebuild(&mut self, s: &Session) {
         self.previewing = false;
-        match cad_engine::view::scene(s, &self.cam) {
+        let palette = style::scene_palette(self.style != Look::Shaded);
+        match cad_engine::view::scene_with_palette(s, &self.cam, &s.section, cad_engine::view::world_curve_parts, &palette) {
             Ok(mut scene) => {
+                self.edge = palette.edge;
                 // x-ray: the bodies as faint glass, all edges seen; wire: only the edges
                 let opacity = match self.style {
                     Look::Shaded => None,
@@ -331,7 +335,7 @@ impl View {
         self.hovered = resp.hovered();
         self.step_glide(ui.ctx());
         let painter = ui.painter_at(rect);
-        cad_view_egui::paint_background(&painter, rect, style::VIEW_TOP, style::VIEW_BOTTOM);
+        cad_view_egui::paint_background(&painter, rect, style::pal().view_top, style::pal().view_bottom);
 
         self.navigate(ui, &resp, rect, over_ui, on_cube, s);
 
@@ -343,12 +347,12 @@ impl View {
                 painter.add(egui_wgpu::Callback::new_paint_callback(rect, ViewportCallback(frame)));
             }
             (_, false) => {
-                painter.text(rect.center(), egui::Align2::CENTER_CENTER, t!("Keine GPU-Ausgabe verfügbar (wgpu)", "No GPU output available (wgpu)"), egui::FontId::proportional(16.0), style::TEXT_DIM);
+                painter.text(rect.center(), egui::Align2::CENTER_CENTER, t!("Keine GPU-Ausgabe verfügbar (wgpu)", "No GPU output available (wgpu)"), egui::FontId::proportional(16.0), style::pal().text_dim);
             }
             _ => {}
         }
         if let Some(e) = &self.last_error {
-            painter.text(rect.left_bottom() + egui::vec2(12.0, -12.0), egui::Align2::LEFT_BOTTOM, e, egui::FontId::proportional(13.0), style::ACCENT);
+            painter.text(rect.left_bottom() + egui::vec2(12.0, -12.0), egui::Align2::LEFT_BOTTOM, e, egui::FontId::proportional(13.0), style::pal().accent);
         }
         if !self.bare {
             crate::viewcube::paint(&painter, &self.cam, rect, resp.hover_pos());

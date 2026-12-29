@@ -6,9 +6,9 @@ use super::*;
 
 /// A menu row: icon, text and, where there is one and a keyboard to type it on, its shortcut.
 fn row(ui: &mut egui::Ui, icon: Icon, text: &str, keys: &str) -> bool {
-    let icon = icon_atom(icon, style::ICON);
+    let icon = icon_atom(icon, style::pal().icon);
     let button = egui::Button::new((icon, text)).min_size(egui::vec2(0.0, 34.0));
-    let button = if keys.is_empty() || !crate::platform::has_keyboard() { button } else { button.shortcut_text(egui::RichText::new(crate::platform::keys(keys)).size(12.0).color(style::TEXT_DIM)) };
+    let button = if keys.is_empty() || !crate::platform::has_keyboard() { button } else { button.shortcut_text(egui::RichText::new(crate::platform::keys(keys)).size(12.0).color(style::pal().text_dim)) };
     let clicked = ui.add(button).clicked();
     if clicked {
         ui.close();
@@ -29,7 +29,7 @@ impl FormPlyApp {
         if row(ui, Icon::Import, t!("Importieren …", "Import …"), "") {
             self.import();
         }
-        ui.menu_button((icon_atom(Icon::Recent, style::ICON), t!("Zuletzt geöffnet", "Recently opened")), |ui| {
+        ui.menu_button((icon_atom(Icon::Recent, style::pal().icon), t!("Zuletzt geöffnet", "Recently opened")), |ui| {
             ui.set_min_width(300.0);
             let recent: Vec<String> = self.prefs.recent.iter().filter(|p| std::path::Path::new(p).exists()).cloned().collect();
             if recent.is_empty() {
@@ -39,7 +39,7 @@ impl FormPlyApp {
                 let path = std::path::Path::new(&p);
                 let name = path.file_stem().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
                 let dir = path.parent().map(crate::platform::shown).unwrap_or_default();
-                if ui.add(egui::Button::new(egui::RichText::new(&name).strong()).right_text(egui::RichText::new(dir).size(11.0).color(style::TEXT_DIM))).clicked() {
+                if ui.add(egui::Button::new(egui::RichText::new(&name).strong()).right_text(egui::RichText::new(dir).size(11.0).color(style::pal().text_dim))).clicked() {
                     ui.close();
                     self.replace(Replace::Open(p.clone()));
                 }
@@ -81,9 +81,9 @@ impl FormPlyApp {
                 self.print_file();
             }
         } else {
-            ui.menu_button((icon_atom(Icon::Slicer, style::ICON), t!("An Slicer senden", "Send to slicer")), |ui| self.slicer_menu(ui));
+            ui.menu_button((icon_atom(Icon::Slicer, style::pal().icon), t!("An Slicer senden", "Send to slicer")), |ui| self.slicer_menu(ui));
         }
-        ui.menu_button((icon_atom(Icon::Export, style::ICON), t!("Exportieren", "Export")), |ui| {
+        ui.menu_button((icon_atom(Icon::Export, style::pal().icon), t!("Exportieren", "Export")), |ui| {
             ui.set_min_width(300.0);
             for (label, format, ext) in Self::EXPORTS {
                 if ui.button(*label).clicked() {

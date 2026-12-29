@@ -183,7 +183,7 @@ impl FormPlyApp {
             style::pill().inner_margin(egui::Margin::symmetric(14, 6)).show(ui, |ui| {
                 ui.set_max_width(room);
                 ui.horizontal_wrapped(|ui| {
-                    ui.label(egui::RichText::new(t!("Schnitt", "Section")).strong().color(style::ACCENT));
+                    ui.label(egui::RichText::new(t!("Schnitt", "Section")).strong().color(style::pal().accent));
                     for (i, (label, _)) in PLANES.iter().enumerate() {
                         if ui.add(egui::Button::new(*label).selected(sec.facing == Facing::Fixed(i))).clicked() && sec.facing != Facing::Fixed(i) {
                             sec.facing = Facing::Fixed(i);

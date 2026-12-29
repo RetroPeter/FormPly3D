@@ -306,7 +306,7 @@ impl FormPlyApp {
                 super::keypad::number(ui, egui::TextEdit::singleline(&mut self.poly_sides).desired_width(36.0));
             }
             if from.is_none() {
-                ui.label(egui::RichText::new(if slot { t!("dann ersten Mittelpunkt setzen", "then set the first centre") } else { t!("dann die Mitte setzen", "then set the centre") }).size(11.0).color(style::TEXT_DIM));
+                ui.label(egui::RichText::new(if slot { t!("dann ersten Mittelpunkt setzen", "then set the first centre") } else { t!("dann die Mitte setzen", "then set the centre") }).size(11.0).color(style::pal().text_dim));
                 return false;
             }
             ui.separator();
@@ -354,10 +354,10 @@ impl FormPlyApp {
             let tol = 10.0 * self.view.mm_per_point();
             let painter = ui.painter_at(rect);
             if let Pending::Curve(first) = &self.pending {
-                self.view.draw_sketch_polyline(&painter, &self.session, &first.outline, style::ACCENT, 4.0);
+                self.view.draw_sketch_polyline(&painter, &self.session, &first.outline, style::pal().accent, 4.0);
             }
             if let Some(h) = self.view.hover_on_plane(ui, rect, &self.session).and_then(|p| crate::sketch_pick::curve_at(&self.session, p, tol)) {
-                self.view.draw_sketch_polyline(&painter, &self.session, &h.outline, style::ACCENT.gamma_multiply(0.5), 6.0);
+                self.view.draw_sketch_polyline(&painter, &self.session, &h.outline, style::pal().accent.gamma_multiply(0.5), 6.0);
             }
             if let Some(p) = clicked
                 && let Some(hit) = crate::sketch_pick::curve_at(&self.session, p, tol)
@@ -391,7 +391,7 @@ impl FormPlyApp {
                 && let (Tool::Line, Pending::Chain(p)) = (&self.tool, &self.pending)
                 && p.len() >= 2
             {
-                self.view.draw_sketch_polyline(&painter, &self.session, p, style::ACCENT, 2.0);
+                self.view.draw_sketch_polyline(&painter, &self.session, p, style::pal().accent, 2.0);
             }
             // with a drawing tool, every point there is to snap to shows as a small red dot
             if drawing && !self.tool.picks_curves() && self.prefs.snap_points
@@ -401,7 +401,7 @@ impl FormPlyApp {
                 for q in self.sketch_snap_points(&shapes, None) {
                     if let Some(at) = self.view.project(frame.at(q)) {
                         painter.circle_filled(at, 3.5, egui::Color32::WHITE);
-                        painter.circle_filled(at, 2.5, style::ACCENT);
+                        painter.circle_filled(at, 2.5, style::pal().accent);
                     }
                 }
             }
@@ -432,7 +432,7 @@ impl FormPlyApp {
                     _ => Vec::new(),
                 };
                 if preview.len() >= 2 {
-                    self.view.draw_sketch_polyline(&painter, &self.session, &preview, style::ACCENT, 2.0);
+                    self.view.draw_sketch_polyline(&painter, &self.session, &preview, style::pal().accent, 2.0);
                 }
                 if let Some(at) = scr(h) {
                     crate::direct::snap_mark(&painter, at, snapped);
@@ -453,14 +453,14 @@ impl FormPlyApp {
                     (Tool::Circle, Pending::From(c)) => {
                         let d = circle_d(c);
                         if let (Some(l), Some(r), Some(m)) = (scr([c[0] - d / 2.0, c[1]]), scr([c[0] + d / 2.0, c[1]]), scr(*c)) {
-                            painter.line_segment([l, r], egui::Stroke::new(1.2, style::ACCENT));
+                            painter.line_segment([l, r], egui::Stroke::new(1.2, style::pal().accent));
                             crate::direct::center_dot(&painter, m, false);
                             crate::direct::label(&painter, m + egui::vec2(0.0, -18.0), &format!("Ø {}", fmt_mm(d)), true);
                         }
                     }
                     (Tool::Slot, Pending::From(a)) => {
                         if let (Some(p0), Some(p1)) = (scr(*a), scr(h)) {
-                            painter.line_segment([p0, p1], egui::Stroke::new(1.0, style::ACCENT.gamma_multiply(0.6)));
+                            painter.line_segment([p0, p1], egui::Stroke::new(1.0, style::pal().accent.gamma_multiply(0.6)));
                             crate::direct::edge_label(&painter, p0, p1, p0 + egui::vec2(0.0, 30.0), &tf!("{} · Breite {}", "{} · width {}", fmt_mm(dist(*a, h)), fmt_mm(self.slot_width_mm())));
                         }
                     }
@@ -475,7 +475,7 @@ impl FormPlyApp {
                         if let Some((c, r, _, sweep)) = arc_through(p[0], p[1], h)
                             && let (Some(m), Some(e0), Some(e1)) = (scr(c), scr(p[0]), scr(p[1]))
                         {
-                            let thin = egui::Stroke::new(1.0, style::TEXT_DIM);
+                            let thin = egui::Stroke::new(1.0, style::pal().text_dim);
                             painter.line_segment([m, e0], thin);
                             painter.line_segment([m, e1], thin);
                             crate::direct::center_dot(&painter, m, false);
@@ -512,7 +512,7 @@ impl FormPlyApp {
                     crate::sketch_pick::Shape::Circle { diameter } => format!("Ø {}", fmt_mm(diameter)),
                     crate::sketch_pick::Shape::Arc { radius } => format!("R {}", fmt_mm(radius)),
                 };
-                self.view.draw_sketch_polyline(&painter, &self.session, &hit.outline, style::ACCENT.gamma_multiply(0.45), 4.0);
+                self.view.draw_sketch_polyline(&painter, &self.session, &hit.outline, style::pal().accent.gamma_multiply(0.45), 4.0);
                 // not when its size already stands on it (the tappable label)
                 let labelled = self.dim_labels.iter().any(|(_, d)| d.id == hit.id);
                 if !labelled && let Some(mid) = hit.outline.get(hit.outline.len() / 2).and_then(|q| self.view.project(f.at(*q))) {

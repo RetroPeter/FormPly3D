@@ -575,7 +575,7 @@ impl FormPlyApp {
                 let shifted = |q: &[f64; 2]| [q[0] + d[0], q[1] + d[1]];
                 for line in &sh.outline {
                     let moved: Vec<[f64; 2]> = line.iter().map(shifted).collect();
-                    self.view.draw_sketch_polyline(painter, &self.session, &moved, style::ACCENT, 2.5);
+                    self.view.draw_sketch_polyline(painter, &self.session, &moved, style::pal().accent, 2.5);
                 }
                 let to = shifted(&sh.center);
                 if let Some(at) = self.view.project(f.at(to)) {
@@ -627,8 +627,8 @@ impl FormPlyApp {
             && let Some((t, i)) = pick(self, at)
         {
             match (&t, i.and_then(|i| regions.get(i))) {
-                (PushTarget::Face(f), _) => self.view.draw_face(painter, f, style::ACCENT.gamma_multiply(0.22)),
-                (PushTarget::Region { .. }, Some(r)) => self.paint_region(painter, r, style::ACCENT.gamma_multiply(0.18), 1.5),
+                (PushTarget::Face(f), _) => self.view.draw_face(painter, f, style::pal().accent.gamma_multiply(0.22)),
+                (PushTarget::Region { .. }, Some(r)) => self.paint_region(painter, r, style::pal().accent.gamma_multiply(0.18), 1.5),
                 _ => {}
             }
         }
@@ -731,7 +731,7 @@ impl FormPlyApp {
         {
             let d = parse_mm(&push.distance).unwrap_or(0.0);
             let cut = self.push_cuts(&push, d);
-            let tint = if cut { style::CUT } else { style::ACCENT };
+            let tint = if cut { style::pal().cut } else { style::pal().accent };
             if let PushTarget::Face(f) = &push.target {
                 self.view.draw_face(painter, f, tint.gamma_multiply(0.35));
             }
@@ -769,8 +769,8 @@ impl FormPlyApp {
             let hot = matches!(self.gesture, Some(Gesture::Arrow { .. })) || pos.is_some_and(|p| p.distance(a.handle) <= GRAB);
             if a.head_on {
                 // looking along the arrow: no handle to drag, the bar says what to do
-                painter.circle_stroke(a.base, 9.0, egui::Stroke::new(2.5, style::ACCENT));
-                painter.circle_filled(a.base, 3.0, style::ACCENT);
+                painter.circle_stroke(a.base, 9.0, egui::Stroke::new(2.5, style::pal().accent));
+                painter.circle_filled(a.base, 3.0, style::pal().accent);
             } else {
                 // one handle only, at the arrow's head: where the face ends shows in the preview
                 direct::arrow(painter, a.base, a.handle, hot);
@@ -862,7 +862,7 @@ impl FormPlyApp {
             if k == 0 && r.loops.len() == 1 {
                 direct::fill_polygon(painter, &pts, fill);
             }
-            painter.add(egui::Shape::closed_line(pts, egui::Stroke::new(width, style::ACCENT)));
+            painter.add(egui::Shape::closed_line(pts, egui::Stroke::new(width, style::pal().accent)));
         }
     }
 

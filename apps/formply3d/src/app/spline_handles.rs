@@ -74,9 +74,9 @@ impl FormPlyApp {
             let dragged = self.handle_drag.as_deref() == Some(h.id.as_str());
             let end = if dragged { under.unwrap_or(h.end) } else { h.end };
             if let (Some(a), Some(e)) = (self.view.project(frame.at(h.at)), self.view.project(frame.at(end))) {
-                painter.line_segment([a, e], egui::Stroke::new(1.2, style::ACCENT));
+                painter.line_segment([a, e], egui::Stroke::new(1.2, style::pal().accent));
                 painter.circle_filled(e, 5.0, egui::Color32::WHITE);
-                painter.circle_stroke(e, 5.0, egui::Stroke::new(1.8, style::ACCENT));
+                painter.circle_stroke(e, 5.0, egui::Stroke::new(1.8, style::pal().accent));
             }
         }
         if !down && let Some(id) = self.handle_drag.take() {

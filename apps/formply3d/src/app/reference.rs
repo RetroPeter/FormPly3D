@@ -158,10 +158,10 @@ impl FormPlyApp {
         });
         let screen: Vec<egui::Pos2> = pts.iter().chain(hover.as_ref()).filter_map(|q| self.view.project(frame.at(*q))).collect();
         if screen.len() == 2 {
-            painter.line_segment([screen[0], screen[1]], egui::Stroke::new(2.0, style::ACCENT));
+            painter.line_segment([screen[0], screen[1]], egui::Stroke::new(2.0, style::pal().accent));
         }
         for p in &screen {
-            painter.circle(*p, 5.0, egui::Color32::WHITE, egui::Stroke::new(2.0, style::ACCENT));
+            painter.circle(*p, 5.0, egui::Color32::WHITE, egui::Stroke::new(2.0, style::pal().accent));
         }
         if let Some(r) = self.reference.as_mut()
             && let Some(s) = r.scale.as_mut()
@@ -252,7 +252,7 @@ impl FormPlyApp {
                     }
                 }
                 Some((pts, mm)) => {
-                    egui::Frame::new().fill(style::ACCENT_SOFT).corner_radius(8.0).inner_margin(egui::Margin::same(8)).show(ui, |ui| {
+                    egui::Frame::new().fill(style::pal().accent_soft).corner_radius(8.0).inner_margin(egui::Margin::same(8)).show(ui, |ui| {
                         ui.set_width(ui.available_width());
                         match pts.len() {
                             0 => ui.label(t!("Tippe im Bild auf den Anfang einer Strecke, deren Länge du kennst.", "Tap the start of a stretch in the picture whose length you know.")),
@@ -288,7 +288,7 @@ impl FormPlyApp {
                     edit = Some((json!({ "visible": !c.visible }), msg.into()));
                 }
                 another = ui.button(t!("Weiteres Bild …", "Another picture …")).clicked();
-                delete = ui.add(egui::Button::new(egui::RichText::new(t!("Löschen", "Delete")).color(style::ACCENT))).clicked();
+                delete = ui.add(egui::Button::new(egui::RichText::new(t!("Löschen", "Delete")).color(style::pal().accent))).clicked();
             });
         });
         if cancel {
@@ -325,27 +325,27 @@ impl FormPlyApp {
         let mut action: Option<(&str, Value, String)> = None;
         for (id, name, visible) in canvases {
             let opened = self.reference.as_ref().is_some_and(|r| r.canvas == id);
-            egui::Frame::new().fill(if opened { style::ACCENT_SOFT } else { style::PANEL_SOFT }).corner_radius(8.0).inner_margin(egui::Margin::symmetric(10, 6)).show(ui, |ui| {
+            egui::Frame::new().fill(if opened { style::pal().accent_soft } else { style::pal().panel_soft }).corner_radius(8.0).inner_margin(egui::Margin::symmetric(10, 6)).show(ui, |ui| {
                 ui.set_width(width - 44.0);
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = 4.0;
                     let (r, _) = ui.allocate_exact_size(egui::vec2(16.0, 16.0), egui::Sense::hover());
-                    icons::paint(ui.painter(), r, Icon::Picture, style::ICON);
+                    icons::paint(ui.painter(), r, Icon::Picture, style::pal().icon);
                     let mut text = egui::RichText::new(&name);
                     if opened {
-                        text = text.color(style::ACCENT).strong();
+                        text = text.color(style::pal().accent).strong();
                     }
                     if ui.add(egui::Label::new(text).sense(egui::Sense::click())).on_hover_text(t!("Referenzbild bearbeiten", "Edit the reference picture")).clicked() {
                         open = Some(id);
                     }
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         let (r, bin) = ui.allocate_exact_size(egui::vec2(22.0, 22.0), egui::Sense::click());
-                        icons::paint(ui.painter(), r.shrink(4.0), Icon::Trash, if bin.hovered() { style::ACCENT } else { style::TEXT_DIM });
+                        icons::paint(ui.painter(), r.shrink(4.0), Icon::Trash, if bin.hovered() { style::pal().accent } else { style::pal().text_dim });
                         if bin.on_hover_text(t!("Referenzbild löschen", "Delete the reference picture")).clicked() {
                             action = Some(("canvas.delete", json!({ "canvas": id }), tf!("{name} gelöscht · Rückgängig holt es zurück", "{name} deleted · Undo brings it back")));
                         }
                         let (r, eye) = ui.allocate_exact_size(egui::vec2(22.0, 22.0), egui::Sense::click());
-                        icons::paint(ui.painter(), r.shrink(3.0), if visible { Icon::Eye } else { Icon::EyeOff }, if visible { style::ICON } else { style::TEXT_DIM });
+                        icons::paint(ui.painter(), r.shrink(3.0), if visible { Icon::Eye } else { Icon::EyeOff }, if visible { style::pal().icon } else { style::pal().text_dim });
                         if eye.on_hover_text(if visible { t!("Ausblenden", "Hide") } else { t!("Einblenden", "Show") }).clicked() {
                             let done = if visible { tf!("{name} ausgeblendet", "{name} hidden") } else { tf!("{name} eingeblendet", "{name} shown") };
                             action = Some(("canvas.edit", json!({ "canvas": id, "visible": !visible }), done));

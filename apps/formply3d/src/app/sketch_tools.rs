@@ -139,21 +139,21 @@ impl FormPlyApp {
                 for c in &self.corners {
                     if let Some(at) = scr(c.at) {
                         // a ring, so the rounded preview inside it stays visible
-                        painter.circle_stroke(at, 7.0, egui::Stroke::new(2.0, style::ACCENT));
+                        painter.circle_stroke(at, 7.0, egui::Stroke::new(2.0, style::pal().accent));
                     }
                 }
                 if let Some(c) = hover.and_then(|h| corner_at(&self.session, h, tol))
                     && let Some(at) = scr(c.at)
                 {
-                    painter.circle_stroke(at, 9.0, egui::Stroke::new(2.0, style::ACCENT.gamma_multiply(0.6)));
+                    painter.circle_stroke(at, 9.0, egui::Stroke::new(2.0, style::pal().accent.gamma_multiply(0.6)));
                 }
             }
             Tool::Offset => {
                 if let Some(o) = &self.offset_sel {
-                    self.view.draw_sketch_polyline(painter, &self.session, &o.curve.outline, style::ACCENT, 3.0);
+                    self.view.draw_sketch_polyline(painter, &self.session, &o.curve.outline, style::pal().accent, 3.0);
                 }
                 if let Some(h) = hover.and_then(|h| crate::sketch_pick::curve_at(&self.session, h, tol)) {
-                    self.view.draw_sketch_polyline(painter, &self.session, &h.outline, style::ACCENT.gamma_multiply(0.45), 6.0);
+                    self.view.draw_sketch_polyline(painter, &self.session, &h.outline, style::pal().accent.gamma_multiply(0.45), 6.0);
                 }
             }
             _ => {}
@@ -189,7 +189,7 @@ impl FormPlyApp {
                         ui.label(egui::RichText::new(t!("Ecke abrunden: Ecken antippen", "Round corners: tap corners")).strong());
                     } else {
                         let n = self.corners.len();
-                        ui.label(egui::RichText::new(if n == 1 { t!("1 Ecke", "1 corner").to_string() } else { tf!("{n} Ecken", "{n} corners") }).strong().color(style::ACCENT));
+                        ui.label(egui::RichText::new(if n == 1 { t!("1 Ecke", "1 corner").to_string() } else { tf!("{n} Ecken", "{n} corners") }).strong().color(style::pal().accent));
                         style::dim(ui, "Radius");
                         let e = super::keypad::number(ui, egui::TextEdit::singleline(&mut self.corner_radius).desired_width(style::LENGTH_FIELD).hint_text("mm"));
                         apply |= e.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
@@ -282,7 +282,7 @@ impl FormPlyApp {
         };
         let mut place = false;
         let (_, pressed) = style::tool_bar(ctx, "textbar", |ui, buttons| {
-            ui.label(egui::RichText::new("Text").strong().color(style::ACCENT));
+            ui.label(egui::RichText::new("Text").strong().color(style::pal().accent));
             let e = ui.add(egui::TextEdit::singleline(&mut self.text_words).desired_width(180.0).hint_text(t!("Beschriftung", "Label")));
             place |= e.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
             style::dim(ui, t!("Höhe", "Height"));
@@ -290,7 +290,7 @@ impl FormPlyApp {
             if at.is_some() {
                 buttons.main(t!("Setzen", "Place"), true);
             } else {
-                ui.label(egui::RichText::new(t!("dann den Anfang der Zeile antippen", "then tap where the line starts")).size(11.0).color(style::TEXT_DIM));
+                ui.label(egui::RichText::new(t!("dann den Anfang der Zeile antippen", "then tap where the line starts")).size(11.0).color(style::pal().text_dim));
             }
         });
         place |= pressed.main;

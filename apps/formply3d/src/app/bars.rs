@@ -159,7 +159,7 @@ impl FormPlyApp {
         );
         egui::Area::new(egui::Id::unique("perf")).anchor(egui::Align2::CENTER_BOTTOM, [0.0, -96.0]).interactable(false).show(ctx, |ui| {
             style::pill().inner_margin(egui::Margin::symmetric(10, 4)).show(ui, |ui| {
-                ui.add(egui::Label::new(egui::RichText::new(text).size(11.5).color(style::TEXT)).extend());
+                ui.add(egui::Label::new(egui::RichText::new(text).size(11.5).color(style::pal().text)).extend());
             });
         });
         // draw continuously while the overlay is shown: the rate is then what the graphics manage
@@ -171,11 +171,11 @@ impl FormPlyApp {
         let (rect, resp) = ui.allocate_exact_size(egui::vec2(36.0, 36.0), if enabled { egui::Sense::click() } else { egui::Sense::hover() });
         let p = ui.painter();
         if active {
-            p.rect_filled(rect, 10.0, style::ACCENT_SOFT);
+            p.rect_filled(rect, 10.0, style::pal().accent_soft);
         } else if resp.hovered() && enabled {
-            p.rect_filled(rect, 10.0, style::PANEL_SOFT);
+            p.rect_filled(rect, 10.0, style::pal().panel_soft);
         }
-        let color = if !enabled { style::LINE } else if active { style::ACCENT } else { style::ICON };
+        let color = if !enabled { style::pal().line } else if active { style::pal().accent } else { style::pal().icon };
         icons::paint(p, rect.shrink(8.0), icon, color);
         let resp = resp.on_hover_text(crate::platform::keys(tip));
         enabled && resp.clicked()
@@ -194,24 +194,24 @@ impl FormPlyApp {
     #[allow(clippy::too_many_arguments)]
     fn fitted_button(ui: &mut egui::Ui, fit: Fit, side: Side, icon: Icon, name: &str, sub: Option<&str>, on: bool, tip: &str) -> egui::Response {
         let (labels, size) = (fit.labels, fit.size);
-        let color = if on { style::ACCENT } else { style::TEXT };
+        let color = if on { style::pal().accent } else { style::pal().text };
         let title = ui.painter().layout_no_wrap(name.to_string(), egui::FontId::proportional(13.5), color);
-        let under = sub.filter(|_| labels).map(|s| ui.painter().layout_no_wrap(s.to_string(), egui::FontId::proportional(11.0), style::TEXT_DIM));
+        let under = sub.filter(|_| labels).map(|s| ui.painter().layout_no_wrap(s.to_string(), egui::FontId::proportional(11.0), style::pal().text_dim));
         let (title_size, under_size) = (title.size(), under.as_ref().map_or(egui::Vec2::ZERO, |g| g.size()));
         let text_width = if labels { title_size.x.max(under_size.x) + 10.0 } else { 0.0 };
         let (rect, resp) = ui.allocate_exact_size(egui::vec2(size + text_width, size), egui::Sense::click());
         let card_x = if side == Side::Left { rect.left() } else { rect.right() - size };
         let card = egui::Rect::from_min_size(egui::pos2(card_x, rect.top()), egui::Vec2::splat(size));
         let p = ui.painter();
-        p.rect_filled(card, 12.0, if on { style::ACCENT_SOFT } else if resp.hovered() { style::PANEL_SOFT } else { style::PANEL });
-        p.rect_stroke(card, 12.0, egui::Stroke::new(1.0, style::LINE), egui::StrokeKind::Inside);
-        icons::paint(p, card.shrink(size / 4.0), icon, if on { style::ACCENT } else { style::ICON });
+        p.rect_filled(card, 12.0, if on { style::pal().accent_soft } else if resp.hovered() { style::pal().panel_soft } else { style::pal().panel });
+        p.rect_stroke(card, 12.0, egui::Stroke::new(1.0, style::pal().line), egui::StrokeKind::Inside);
+        icons::paint(p, card.shrink(size / 4.0), icon, if on { style::pal().accent } else { style::pal().icon });
         if labels {
             let top = rect.center().y - (title_size.y + under_size.y) / 2.0;
             let x = |w: f32| if side == Side::Left { card.right() + 10.0 } else { card.left() - 10.0 - w };
             p.galley(egui::pos2(x(title_size.x), top), title, color);
             if let Some(g) = under {
-                p.galley(egui::pos2(x(under_size.x), top + title_size.y), g, style::TEXT_DIM);
+                p.galley(egui::pos2(x(under_size.x), top + title_size.y), g, style::pal().text_dim);
             }
         }
         let resp = resp.on_hover_cursor(egui::CursorIcon::PointingHand);
@@ -237,7 +237,7 @@ impl FormPlyApp {
             let (rect, lockup) = ui.allocate_exact_size(LOCKUP_CARD, egui::Sense::click());
             let p = ui.painter();
             p.add(style::card().inner_margin(egui::Margin::ZERO).paint(rect));
-            p.rect_stroke(rect, 14.0, egui::Stroke::new(1.0, if lockup.hovered() { style::ACCENT } else { style::LINE }), egui::StrokeKind::Inside);
+            p.rect_stroke(rect, 14.0, egui::Stroke::new(1.0, if lockup.hovered() { style::pal().accent } else { style::pal().line }), egui::StrokeKind::Inside);
             if let Some(tex) = style::lockup(ui.ctx()) {
                 let image = egui::Rect::from_min_size(rect.min + egui::vec2(8.0, (LOCKUP_CARD.y - LOCKUP_LOGO.y) / 2.0), LOCKUP_LOGO);
                 p.image(tex.id(), image, egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), egui::Color32::WHITE);
@@ -250,7 +250,7 @@ impl FormPlyApp {
                 egui::Image::new(egui::load::SizedTexture::new(tex.id(), tile.size())).uv(uv).corner_radius(round).paint_at(ui, tile);
             }
             let c = egui::pos2(rect.right() - 14.0, rect.center().y);
-            p.add(egui::Shape::line(vec![c + egui::vec2(-4.0, -2.0), c + egui::vec2(0.0, 2.0), c + egui::vec2(4.0, -2.0)], egui::Stroke::new(2.0, style::TEXT_DIM)));
+            p.add(egui::Shape::line(vec![c + egui::vec2(-4.0, -2.0), c + egui::vec2(0.0, 2.0), c + egui::vec2(4.0, -2.0)], egui::Stroke::new(2.0, style::pal().text_dim)));
             let lockup = lockup.on_hover_text(t!("Projekt: Neu, Öffnen, Zuletzt, Einstellungen …", "Project: new, open, recent, settings …"));
             egui::Popup::menu(&lockup).align(egui::RectAlign::BOTTOM_START).gap(6.0).show(|ui| self.project_menu(ui));
             if self.rail_button(ui, Side::Left, Icon::Recent, t!("Verlauf", "History"), None, self.prefs.history_open, t!("Die Schritte des Designs, zum Ändern", "The design's steps, to change them")).clicked() {
@@ -317,7 +317,7 @@ impl FormPlyApp {
                 if group == Group::Sketch {
                     egui::Popup::menu(&button).align(egui::RectAlign::RIGHT_START).gap(10.0).show(|ui| {
                         ui.set_min_width(200.0);
-                        ui.label(egui::RichText::new(name.get().to_uppercase()).size(11.0).color(style::TEXT_DIM));
+                        ui.label(egui::RichText::new(name.get().to_uppercase()).size(11.0).color(style::pal().text_dim));
                         self.plane_menu(ui);
                     });
                 } else if button.clicked() {
@@ -443,7 +443,7 @@ impl FormPlyApp {
             let room = crate::viewcube::rect(ctx.content_rect()).top() - below - 8.0 - 20.0;
             let entries: Vec<RailEntry> = CONSTRAINTS.iter().map(|&t| RailEntry::Draw(t)).collect();
             right_column(ctx, "viewrail-constraints", below, |ui| {
-                ui.label(egui::RichText::new(t!("Einschränkungen", "Constraints")).size(11.0).color(style::TEXT_DIM));
+                ui.label(egui::RichText::new(t!("Einschränkungen", "Constraints")).size(11.0).color(style::pal().text_dim));
                 self.fitted_rail(ui, Side::Right, room, &entries);
             });
         } else {
@@ -531,11 +531,11 @@ impl FormPlyApp {
                 self.toggle_build_volume();
             }
             ui.separator();
-            if ui.add(egui::Button::new((icon_atom(Icon::Fit, style::ICON), t!("Alles einpassen", "Fit all"))).shortcut_text("F")).clicked() {
+            if ui.add(egui::Button::new((icon_atom(Icon::Fit, style::pal().icon), t!("Alles einpassen", "Fit all"))).shortcut_text("F")).clicked() {
                 self.view.fit(&self.session);
                 ui.close();
             }
-            if ui.add_enabled(self.push.is_some(), egui::Button::new((icon_atom(Icon::ZoomSel, style::ICON), t!("Auf die Auswahl zoomen", "Zoom to the selection")))).clicked() {
+            if ui.add_enabled(self.push.is_some(), egui::Button::new((icon_atom(Icon::ZoomSel, style::pal().icon), t!("Auf die Auswahl zoomen", "Zoom to the selection")))).clicked() {
                 self.zoom_to_selection(ui.ctx());
                 ui.close();
             }
@@ -570,7 +570,7 @@ impl FormPlyApp {
                 style::pill().inner_margin(egui::Margin::symmetric(12, 3)).show(ui, |ui| {
                     // a tick or a warning before it, so success and error tell apart without their
                     // colour (red and green look alike to many)
-                    let (icon, color) = if *err { (Icon::Warning, style::ACCENT) } else { (Icon::Done, style::OK) };
+                    let (icon, color) = if *err { (Icon::Warning, style::pal().accent) } else { (Icon::Done, style::pal().ok) };
                     ui.horizontal(|ui| {
                         ui.spacing_mut().item_spacing.x = 5.0;
                         let (r, _) = ui.allocate_exact_size(egui::vec2(14.0, 14.0), egui::Sense::hover());
@@ -608,7 +608,7 @@ impl FormPlyApp {
             (false, true) => t!("Linke Maustaste: zeichnen · Rechte: verschieben, antippen: abbrechen · Rad: zoomen", "Left mouse: draw · Right: pan, click: cancel · Wheel: zoom"),
         };
         // fades out over the last second
-        let color = style::TEXT_DIM.gamma_multiply(left.min(1.0) as f32);
+        let color = style::pal().text_dim.gamma_multiply(left.min(1.0) as f32);
         // measured from the screen's real bottom edge: the iPad's home bar area is free for a
         // line of small text, and its safe area would lift it a centimetre
         egui::Area::new(egui::Id::unique("help")).anchor(egui::Align2::RIGHT_BOTTOM, [-EDGE, -4.0]).constrain_to(ctx.viewport_rect()).interactable(false).show(ctx, |ui| {
@@ -665,12 +665,12 @@ impl FormPlyApp {
             style::pill().inner_margin(egui::Margin::symmetric(14, 6)).show(ui, |ui| {
                 ui.horizontal(|ui| {
                     let (r, _) = ui.allocate_exact_size(egui::vec2(18.0, 18.0), egui::Sense::hover());
-                    icons::paint(ui.painter(), r, Icon::Tips, style::ICON);
+                    icons::paint(ui.painter(), r, Icon::Tips, style::pal().icon);
                     ui.add(egui::Label::new(egui::RichText::new(hint).size(13.0)).extend());
                     if cancel {
                         // (painted: the font has no ✕)
                         let (r, resp) = ui.allocate_exact_size(egui::vec2(32.0, 24.0), egui::Sense::click());
-                        let s = egui::Stroke::new(2.0, if resp.hovered() { style::ACCENT } else { style::TEXT_DIM });
+                        let s = egui::Stroke::new(2.0, if resp.hovered() { style::pal().accent } else { style::pal().text_dim });
                         let (c, d) = (r.center(), 5.5);
                         ui.painter().line_segment([c + egui::vec2(-d, -d), c + egui::vec2(d, d)], s);
                         ui.painter().line_segment([c + egui::vec2(-d, d), c + egui::vec2(d, -d)], s);

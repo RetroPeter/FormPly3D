@@ -170,7 +170,7 @@ impl FormPlyApp {
                 }
                 list.show(ui, |ui| ui.vertical(|ui| {
                     ui.set_width(170.0);
-                    if ui.selectable_label(false, egui::RichText::new(t!("Erste Schritte", "First steps")).strong().color(style::ACCENT)).clicked() {
+                    if ui.selectable_label(false, egui::RichText::new(t!("Erste Schritte", "First steps")).strong().color(style::pal().accent)).clicked() {
                         tour = true;
                     }
                     ui.add_space(6.0);
@@ -184,7 +184,7 @@ impl FormPlyApp {
                             let t = tip(i);
                             ui.horizontal(|ui| {
                                 let (r, _) = ui.allocate_exact_size(egui::vec2(18.0, 18.0), egui::Sense::hover());
-                                crate::icons::paint(ui.painter(), r, t.icon, if self.tip == i { style::ACCENT } else { style::TEXT_DIM });
+                                crate::icons::paint(ui.painter(), r, t.icon, if self.tip == i { style::pal().accent } else { style::pal().text_dim });
                                 if ui.selectable_label(self.tip == i, t.name.get()).clicked() {
                                     self.tip = i;
                                 }
@@ -201,14 +201,14 @@ impl FormPlyApp {
                     ui.add_space(4.0);
                     let (rect, _) = ui.allocate_exact_size(egui::vec2(330.0, 210.0), egui::Sense::hover());
                     let p = ui.painter_at(rect);
-                    p.rect_filled(rect, 12.0, egui::Color32::from_rgb(250, 247, 248));
+                    p.rect_filled(rect, 12.0, style::pal().art_ground);
                     let time = ui.input(|i| i.time);
                     (t.draw)(&p, rect.shrink(16.0), ease((time / 3.0).fract() as f32));
                     ui.ctx().request_repaint();
                     ui.add_space(8.0);
                     ui.label(t.what.get());
                     ui.add_space(4.0);
-                    ui.label(egui::RichText::new(t.how.get()).color(style::TEXT_DIM));
+                    ui.label(egui::RichText::new(t.how.get()).color(style::pal().text_dim));
                     ui.add_space(10.0);
                     if style::main_button(ui, t!("Ausprobieren", "Try it"), true) {
                         start = Some(t.start);
@@ -324,11 +324,11 @@ impl FormPlyApp {
             style::pill().inner_margin(egui::Margin::symmetric(16, 10)).show(ui, |ui| {
                 ui.horizontal(|ui| {
                     if let Some(text) = TOUR.get(step) {
-                        ui.label(egui::RichText::new(tf!("Schritt {} von {}", "Step {} of {}", step + 1, TOUR.len())).color(style::ACCENT).strong());
+                        ui.label(egui::RichText::new(tf!("Schritt {} von {}", "Step {} of {}", step + 1, TOUR.len())).color(style::pal().accent).strong());
                         ui.label(text.get());
                         close = ui.button(t!("Überspringen", "Skip")).clicked();
                     } else {
-                        ui.label(egui::RichText::new(t!("Geschafft!", "Done!")).color(style::ACCENT).strong());
+                        ui.label(egui::RichText::new(t!("Geschafft!", "Done!")).color(style::pal().accent).strong());
                         ui.label(t!("Vorlagen findest du unter Projekte, Tipps mit dem ? unten rechts.", "Templates are under Projects, tips behind the ? at the bottom right."));
                         close = style::main_button(ui, "OK", true);
                     }
@@ -355,7 +355,7 @@ mod anim {
     use std::f32::consts::{PI, TAU};
 
     fn thin() -> egui::Stroke {
-        egui::Stroke::new(1.0, style::ACCENT.gamma_multiply(0.45))
+        egui::Stroke::new(1.0, style::pal().accent.gamma_multiply(0.45))
     }
 
     fn pt(r: Rect, x: f32, y: f32) -> Pos2 {
@@ -397,7 +397,7 @@ mod anim {
         p.add(egui::Shape::convex_polygon(plane, fill().gamma_multiply(0.5), thin()));
         let (x, y) = (lerp(-20.0, 30.0, t), lerp(-15.0, 22.0, t));
         poly(p, vec![i.p(-20.0, -15.0, 0.0), i.p(x, -15.0, 0.0), i.p(x, y, 0.0), i.p(-20.0, y, 0.0)], true);
-        p.circle_filled(i.p(x, y, 0.0), 3.5, style::ACCENT);
+        p.circle_filled(i.p(x, y, 0.0), 3.5, style::pal().accent);
     }
 
     pub fn extrude(p: &Painter, r: Rect, t: f32) {
@@ -408,7 +408,7 @@ mod anim {
 
     pub fn revolve(p: &Painter, r: Rect, t: f32) {
         let i = iso(r);
-        p.line_segment([i.p(0.0, 0.0, -5.0), i.p(0.0, 0.0, 55.0)], egui::Stroke::new(1.0, style::TEXT_DIM));
+        p.line_segment([i.p(0.0, 0.0, -5.0), i.p(0.0, 0.0, 55.0)], egui::Stroke::new(1.0, style::pal().text_dim));
         let a1 = TAU * t;
         for z in [0.0, 45.0] {
             let ring: Vec<Pos2> = (0..=40).map(|k| {
@@ -421,7 +421,7 @@ mod anim {
         let (c, s) = (a1.cos(), a1.sin());
         let prof = [(0.0, 0.0), (30.0, 0.0), (30.0, 10.0), (18.0, 18.0), (18.0, 45.0), (0.0, 45.0)];
         let pts: Vec<Pos2> = prof.iter().map(|(rr, z)| i.p(rr * c, rr * s, *z)).collect();
-        p.add(egui::Shape::closed_line(pts, egui::Stroke::new(2.0, style::ACCENT)));
+        p.add(egui::Shape::closed_line(pts, egui::Stroke::new(2.0, style::pal().accent)));
     }
 
     pub fn pull(p: &Painter, r: Rect, t: f32) {
@@ -429,7 +429,7 @@ mod anim {
         let h = 15.0 + 20.0 * (t * PI).sin();
         i.cuboid(p, [-25.0, -20.0, 0.0], [25.0, 20.0, h], fill());
         let top = vec![i.p(-25.0, -20.0, h), i.p(25.0, -20.0, h), i.p(25.0, 20.0, h), i.p(-25.0, 20.0, h)];
-        p.add(egui::Shape::convex_polygon(top, style::ACCENT.gamma_multiply(0.35), stroke()));
+        p.add(egui::Shape::convex_polygon(top, style::pal().accent.gamma_multiply(0.35), stroke()));
         arrow(p, i.p(0.0, 0.0, h), i.p(0.0, 0.0, h + 14.0));
     }
 
@@ -477,7 +477,7 @@ mod anim {
         if z1 < z0 + 1.0 {
             return;
         }
-        let line = egui::Stroke::new(1.7, style::ACCENT);
+        let line = egui::Stroke::new(1.7, style::pal().accent);
         // the crests on the near side: one helix, starting at the right-hand outline
         let at = |a: f32, rr: f32, z: f32| i.p(rr * a.cos(), rr * a.sin(), z);
         let steps = ((z1 - z0) / pitch * 64.0) as usize + 2;
@@ -524,7 +524,7 @@ mod anim {
         let outer = circle_pts(r, [0.0, 0.0], 0.8, 0.0, TAU);
         p.add(egui::Shape::closed_line(outer, stroke()));
         let rad = lerp(0.25, 0.5, (t * PI).sin());
-        p.add(egui::Shape::closed_line(circle_pts(r, [0.0, 0.0], rad, 0.0, TAU), egui::Stroke::new(2.0, style::ACCENT)));
+        p.add(egui::Shape::closed_line(circle_pts(r, [0.0, 0.0], rad, 0.0, TAU), egui::Stroke::new(2.0, style::pal().accent)));
         p.add(egui::Shape::dashed_line(&circle_pts(r, [0.0, 0.0], 0.25, 0.0, TAU), thin(), 4.0, 3.0));
     }
 
@@ -560,7 +560,7 @@ mod anim {
         let at = i.p(-18.0, 8.0, 5.0);
         for k in 0..3 {
             let off = vec2(0.0, -(k as f32) * 2.0 * t);
-            p.text(at + off, egui::Align2::LEFT_CENTER, "Abc", egui::FontId::proportional(22.0), style::ACCENT.gamma_multiply(if k == 2 { 1.0 } else { 0.3 }));
+            p.text(at + off, egui::Align2::LEFT_CENTER, "Abc", egui::FontId::proportional(22.0), style::pal().accent.gamma_multiply(if k == 2 { 1.0 } else { 0.3 }));
         }
     }
 
@@ -584,7 +584,7 @@ mod anim {
         i.cuboid(p, [-25.0, -18.0, 16.0 + gap], [25.0, 18.0, 32.0 + gap], fill());
         let z = 16.0 + gap / 2.0;
         let plane = vec![i.p(-35.0, -28.0, z), i.p(35.0, -28.0, z), i.p(35.0, 28.0, z), i.p(-35.0, 28.0, z)];
-        p.add(egui::Shape::convex_polygon(plane, style::ACCENT.gamma_multiply(0.12 * (1.0 - t)), thin()));
+        p.add(egui::Shape::convex_polygon(plane, style::pal().accent.gamma_multiply(0.12 * (1.0 - t)), thin()));
     }
 
     pub fn mirror(p: &Painter, r: Rect, t: f32) {
@@ -609,7 +609,7 @@ mod anim {
         p.add(egui::Shape::convex_polygon(base, fill().gamma_multiply(0.4), thin()));
         let z = 40.0 * t;
         let up = vec![i.p(-40.0, -30.0, z), i.p(40.0, -30.0, z), i.p(40.0, 30.0, z), i.p(-40.0, 30.0, z)];
-        p.add(egui::Shape::convex_polygon(up, style::ACCENT.gamma_multiply(0.18), stroke()));
+        p.add(egui::Shape::convex_polygon(up, style::pal().accent.gamma_multiply(0.18), stroke()));
     }
 
     /// A block, its edge drawn out into a dash-dot axis.
@@ -630,7 +630,7 @@ mod anim {
         for d in [vec2(1.0, 0.0), vec2(0.0, 1.0)] {
             p.line_segment([at - d * arm, at + d * arm], stroke());
         }
-        p.circle_filled(at, 3.0, style::ACCENT);
+        p.circle_filled(at, 3.0, style::pal().accent);
     }
 
     pub fn measure(p: &Painter, r: Rect, t: f32) {
@@ -685,7 +685,7 @@ mod anim {
             v.push(pt(r, lerp(a.0, b.0, u), lerp(a.1, b.1, u)));
         }
         for q in &v {
-            p.circle_filled(*q, 3.0, style::ACCENT);
+            p.circle_filled(*q, 3.0, style::pal().accent);
         }
         poly(p, v, false);
     }
@@ -693,7 +693,7 @@ mod anim {
     pub fn rectangle(p: &Painter, r: Rect, t: f32) {
         let (x, y) = (lerp(-0.6, 0.7, t), lerp(-0.4, 0.5, t));
         poly(p, vec![pt(r, -0.6, -0.4), pt(r, x, -0.4), pt(r, x, y), pt(r, -0.6, y)], true);
-        p.circle_filled(pt(r, x, y), 3.5, style::ACCENT);
+        p.circle_filled(pt(r, x, y), 3.5, style::pal().accent);
     }
 
     pub fn circle(p: &Painter, r: Rect, t: f32) {
@@ -710,7 +710,7 @@ mod anim {
             pt(r, lerp(-0.7, 0.7, u), bulge * (u * PI).sin() - 0.2)
         }).collect();
         poly(p, pts, false);
-        p.circle_filled(pt(r, 0.0, bulge - 0.2), 3.5, style::ACCENT);
+        p.circle_filled(pt(r, 0.0, bulge - 0.2), 3.5, style::pal().accent);
     }
 
     pub fn slot(p: &Painter, r: Rect, t: f32) {
@@ -738,7 +738,7 @@ mod anim {
         for k in 0..5 {
             let u = k as f32 / 4.0;
             if u <= t {
-                p.circle_filled(f(u), 3.0, style::ACCENT);
+                p.circle_filled(f(u), 3.0, style::pal().accent);
             }
         }
     }
@@ -746,20 +746,20 @@ mod anim {
     pub fn text(p: &Painter, r: Rect, t: f32) {
         let word = "FormPly";
         let n = (word.len() as f32 * t).ceil() as usize;
-        p.text(pt(r, -0.7, 0.0), egui::Align2::LEFT_CENTER, &word[..n.min(word.len())], egui::FontId::proportional(34.0), style::ACCENT);
+        p.text(pt(r, -0.7, 0.0), egui::Align2::LEFT_CENTER, &word[..n.min(word.len())], egui::FontId::proportional(34.0), style::pal().accent);
     }
 
     pub fn trim(p: &Painter, r: Rect, t: f32) {
         p.line_segment([pt(r, -0.8, 0.0), pt(r, 0.8, 0.0)], stroke());
         p.line_segment([pt(r, -0.2, -0.7), pt(r, -0.2, 0.7)], stroke());
-        p.line_segment([pt(r, -0.2, 0.0), pt(r, 0.8, 0.0)], egui::Stroke::new(2.5, egui::Color32::from_rgb(250, 247, 248)));
-        p.line_segment([pt(r, -0.2, 0.0), pt(r, 0.8, 0.0)], egui::Stroke::new(1.3, style::ACCENT.gamma_multiply(1.0 - t)));
+        p.line_segment([pt(r, -0.2, 0.0), pt(r, 0.8, 0.0)], egui::Stroke::new(2.5, style::pal().art_ground));
+        p.line_segment([pt(r, -0.2, 0.0), pt(r, 0.8, 0.0)], egui::Stroke::new(1.3, style::pal().accent.gamma_multiply(1.0 - t)));
     }
 
     pub fn offset(p: &Painter, r: Rect, t: f32) {
         let sq = |d: f32| vec![pt(r, -0.5 - d, -0.4 - d), pt(r, 0.5 + d, -0.4 - d), pt(r, 0.5 + d, 0.4 + d), pt(r, -0.5 - d, 0.4 + d)];
         poly(p, sq(0.0), true);
-        p.add(egui::Shape::closed_line(sq(0.25 * t), egui::Stroke::new(1.6, style::ACCENT.gamma_multiply(0.7))));
+        p.add(egui::Shape::closed_line(sq(0.25 * t), egui::Stroke::new(1.6, style::pal().accent.gamma_multiply(0.7))));
     }
 
     pub fn corner(p: &Painter, r: Rect, t: f32) {
@@ -777,7 +777,7 @@ mod anim {
         i.cuboid(p, [-15.0, -12.0, 25.0], [15.0, 12.0, 40.0], fill());
         let z = lerp(25.0, 0.0, t);
         let shadow = vec![i.p(-15.0, -12.0, z), i.p(15.0, -12.0, z), i.p(15.0, 12.0, z), i.p(-15.0, 12.0, z)];
-        p.add(egui::Shape::closed_line(shadow, egui::Stroke::new(1.6, style::ACCENT)));
+        p.add(egui::Shape::closed_line(shadow, egui::Stroke::new(1.6, style::pal().accent)));
     }
 
     pub fn dimension(p: &Painter, r: Rect, t: f32) {
@@ -789,7 +789,7 @@ mod anim {
     fn turning_line(p: &Painter, r: Rect, from: f32, to: f32, t: f32, at: [f32; 2]) {
         let a = lerp(from, to, t);
         let (c, s) = (a.cos() * 0.6, a.sin() * 0.6);
-        p.line_segment([pt(r, at[0] - c, at[1] - s), pt(r, at[0] + c, at[1] + s)], egui::Stroke::new(1.8, style::ACCENT));
+        p.line_segment([pt(r, at[0] - c, at[1] - s), pt(r, at[0] + c, at[1] + s)], egui::Stroke::new(1.8, style::pal().accent));
     }
 
     pub fn align(p: &Painter, r: Rect, t: f32) {
@@ -808,9 +808,9 @@ mod anim {
 
     pub fn equal(p: &Painter, r: Rect, t: f32) {
         p.line_segment([pt(r, -0.7, 0.35), pt(r, 0.5, 0.35)], stroke());
-        p.line_segment([pt(r, -0.7, -0.35), pt(r, lerp(-0.1, 0.5, t), -0.35)], egui::Stroke::new(1.8, style::ACCENT));
+        p.line_segment([pt(r, -0.7, -0.35), pt(r, lerp(-0.1, 0.5, t), -0.35)], egui::Stroke::new(1.8, style::pal().accent));
         for y in [0.35, -0.35] {
-            p.text(pt(r, 0.7, y), egui::Align2::LEFT_CENTER, "=", egui::FontId::proportional(16.0), style::ACCENT);
+            p.text(pt(r, 0.7, y), egui::Align2::LEFT_CENTER, "=", egui::FontId::proportional(16.0), style::pal().accent);
         }
     }
 }

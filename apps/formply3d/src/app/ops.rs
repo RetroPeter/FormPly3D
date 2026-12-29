@@ -372,7 +372,7 @@ impl FormPlyApp {
         let hover = ctx.input(|i| i.pointer.hover_pos()).filter(|_| self.view.hovered);
         let tap = self.view.clicked_at;
         let view = &self.view;
-        let faint = |k: f32| style::ACCENT.gamma_multiply(k);
+        let faint = |k: f32| style::pal().accent.gamma_multiply(k);
         // a construction point near the pointer (within 10 points)
         let points = if matches!(self.mode, Mode::Op(Op::Measure { .. })) { cad_engine::view::construction_points(&self.session) } else { Vec::new() };
         let point_at = |p: egui::Pos2| {
@@ -417,7 +417,7 @@ impl FormPlyApp {
                 if let Mode::Op(Op::Mirror(bodies) | Op::Pattern(bodies)) = &self.mode {
                     for (name, c) in bodies {
                         let Some(at) = self.view.project(cad_record::Vec3::new(c[0], c[1], c[2])) else { continue };
-                        painter.circle_filled(at, 4.0, style::ACCENT);
+                        painter.circle_filled(at, 4.0, style::pal().accent);
                         crate::direct::label(painter, at + egui::vec2(0.0, -18.0), &feature_name(name), true);
                     }
                 }
@@ -448,7 +448,7 @@ impl FormPlyApp {
                 }
                 for m in picks.iter() {
                     match m {
-                        MeasurePick::Edge(e, _) => view.draw_edges(painter, [e.line], style::ACCENT, 4.0),
+                        MeasurePick::Edge(e, _) => view.draw_edges(painter, [e.line], style::pal().accent, 4.0),
                         MeasurePick::Face(f, _) => view.draw_face(painter, f, faint(0.55)),
                         MeasurePick::Point { at, .. } => ring(*at, 1.0),
                     }
@@ -479,7 +479,7 @@ impl FormPlyApp {
                 }
                 // while the preview is on screen the picked edges stay faint, so the rounding shows;
                 // the edges taken along with them lighter than the picked ones
-                let (color, width) = if self.live.showing() { (faint(0.35), 1.5) } else { (style::ACCENT, 4.0) };
+                let (color, width) = if self.live.showing() { (faint(0.35), 1.5) } else { (style::pal().accent, 4.0) };
                 if self.values.edge_chain && !self.live.showing() {
                     view.draw_edges(painter, chained(view, edges), faint(0.5), 3.0);
                 }
@@ -530,7 +530,7 @@ impl FormPlyApp {
                     if !along.is_empty() {
                         count += &tf!(" (+{} angrenzende)", " (+{} running on)", along.len());
                     }
-                    ui.label(egui::RichText::new(format!("{count} · {}", fmt_mm(total))).size(11.0).color(style::TEXT_DIM));
+                    ui.label(egui::RichText::new(format!("{count} · {}", fmt_mm(total))).size(11.0).color(style::pal().text_dim));
                 }
                 ui.checkbox(&mut self.values.edge_chain, t!("Angrenzende mitnehmen", "Take edges running on"))
                     .on_hover_text(t!("Kanten, die ohne Knick weiterlaufen, mit abrunden (z. B. rund um eine Box mit runden Ecken)", "Round the edges running on without a kink as well (e.g. all round a box with rounded corners)"));
@@ -625,14 +625,14 @@ impl FormPlyApp {
             Op::Fillet(edges) | Op::Chamfer(edges) => {
                 let n = edges.len();
                 let text = if n == 0 { t!("Kanten antippen", "Tap edges").to_string() } else { plural(n, t!("Kante gewählt", "edge picked"), t!("Kanten gewählt", "edges picked")) };
-                ui.label(egui::RichText::new(text).strong().color(if n == 0 { style::TEXT_DIM } else { style::ACCENT }));
+                ui.label(egui::RichText::new(text).strong().color(if n == 0 { style::pal().text_dim } else { style::pal().accent }));
                 ui.separator();
                 if matches!(op, Op::Fillet(_)) { ("Radius", &mut v.fillet_radius) } else { (t!("Abstand", "Distance"), &mut v.chamfer_distance) }
             }
             Op::Shell(faces) => {
                 let n = faces.len();
                 let text = if n == 0 { t!("Flächen antippen (optional)", "Tap faces (optional)").to_string() } else { plural(n, t!("Fläche zum Öffnen", "face to open"), t!("Flächen zum Öffnen", "faces to open")) };
-                ui.label(egui::RichText::new(text).strong().color(if n == 0 { style::TEXT_DIM } else { style::ACCENT }));
+                ui.label(egui::RichText::new(text).strong().color(if n == 0 { style::pal().text_dim } else { style::pal().accent }));
                 ui.separator();
                 (t!("Wandstärke", "Wall thickness"), &mut v.shell_thickness)
             }
@@ -660,7 +660,7 @@ impl FormPlyApp {
                 )
             }
             Op::Mirror(_) => {
-                ui.label(egui::RichText::new(target).strong().color(style::ACCENT));
+                ui.label(egui::RichText::new(target).strong().color(style::pal().accent));
                 ui.separator();
                 dim(ui, t!("Spiegelebene", "Mirror plane"));
                 combo(ui, "plane", &mut v.mirror_plane, &refs(&planes));
@@ -668,7 +668,7 @@ impl FormPlyApp {
                 return;
             }
             Op::Pattern(_) => {
-                ui.label(egui::RichText::new(target).strong().color(style::ACCENT));
+                ui.label(egui::RichText::new(target).strong().color(style::pal().accent));
                 ui.separator();
                 let mut kind = usize::from(v.pattern_circular);
                 combo(ui, "pkind", &mut kind, &[t!("In Reihe", "In a row"), t!("Im Kreis", "In a circle")]);

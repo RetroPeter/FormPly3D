@@ -105,7 +105,7 @@ impl FormPlyApp {
         let Some(p) = self.finger_point else { return };
         let Some(at) = self.sketch_frame().and_then(|f| self.view.project(f.at(p))) else { return };
         let painter = ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::unique("finger_point")));
-        let s = egui::Stroke::new(2.0, style::ACCENT);
+        let s = egui::Stroke::new(2.0, style::pal().accent);
         painter.circle_stroke(at, 11.0, s);
         for d in [egui::vec2(1.0, 0.0), egui::vec2(0.0, 1.0)] {
             painter.line_segment([at - d * 18.0, at - d * 5.0], s);

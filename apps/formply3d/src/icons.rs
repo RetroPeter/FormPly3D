@@ -169,7 +169,7 @@ pub fn paint(p: &Painter, rect: Rect, icon: Icon, color: Color32) {
     let pen = Pen { p, r, s: Stroke::new(width, color), tint: 1.0 };
     // the part a tool makes or changes, in the accent; one colour when the
     // icon is already drawn in a state colour (active, disabled, dimmed)
-    let hi = if color == crate::style::ICON { crate::style::ICON_ACCENT } else { color };
+    let hi = if color == crate::style::pal().icon { crate::style::pal().icon_accent } else { color };
     let acc = Pen { p, r, s: Stroke::new(width, hi), tint: 0.9 };
     use std::f32::consts::PI;
     match icon {

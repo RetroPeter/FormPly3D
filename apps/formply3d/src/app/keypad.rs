@@ -212,15 +212,15 @@ impl Keypad {
         let whole = egui::Rect::from_min_size(pos, egui::vec2(width, height));
         let painter = ctx.layer_painter(egui::LayerId::new(egui::Order::Tooltip, egui::Id::unique("keypad")));
         painter.add(egui::epaint::RectShape::filled(whole.translate(egui::vec2(0.0, 3.0)), 14.0, egui::Color32::from_black_alpha(28)));
-        painter.rect(whole, 14.0, style::PANEL, egui::Stroke::new(1.0, style::LINE), egui::StrokeKind::Inside);
+        painter.rect(whole, 14.0, style::pal().panel, egui::Stroke::new(1.0, style::pal().line), egui::StrokeKind::Inside);
         self.title = egui::Rect::from_min_size(pos, egui::vec2(width, TITLE + PAD));
         self.close = egui::Rect::from_center_size(egui::pos2(whole.right() - PAD - 12.0, pos.y + PAD + TITLE / 2.0 - 2.0), egui::vec2(28.0, 28.0));
         // grip in the middle of the title bar
         for dx in [-12.0, -4.0, 4.0, 12.0] {
-            painter.circle_filled(egui::pos2(whole.center().x + dx, pos.y + PAD + 8.0), 2.0, style::LINE);
+            painter.circle_filled(egui::pos2(whole.center().x + dx, pos.y + PAD + 8.0), 2.0, style::pal().line);
         }
-        painter.text(egui::pos2(whole.left() + PAD + 4.0, pos.y + PAD + TITLE / 2.0 - 2.0), egui::Align2::LEFT_CENTER, t!("Zahl", "Number"), egui::FontId::proportional(13.0), style::TEXT_DIM);
-        cross(&painter, self.close.center(), 5.0, style::TEXT_DIM);
+        painter.text(egui::pos2(whole.left() + PAD + 4.0, pos.y + PAD + TITLE / 2.0 - 2.0), egui::Align2::LEFT_CENTER, t!("Zahl", "Number"), egui::FontId::proportional(13.0), style::pal().text_dim);
+        cross(&painter, self.close.center(), 5.0, style::pal().text_dim);
         self.keys.clear();
         let mut y = pos.y + PAD + TITLE;
         for row in ROWS {
@@ -230,8 +230,8 @@ impl Keypad {
                 let r = egui::Rect::from_min_size(egui::pos2(x, y), egui::vec2(w, KEY));
                 let held = self.held == Some(*key);
                 let (fill, text) = match key {
-                    Key::Enter => (if held { style::ACCENT.gamma_multiply(0.8) } else { style::ACCENT }, egui::Color32::WHITE),
-                    _ => (if held { style::ACCENT_SOFT } else { style::PANEL_SOFT }, style::TEXT),
+                    Key::Enter => (if held { style::pal().accent_fill.gamma_multiply(0.8) } else { style::pal().accent_fill }, egui::Color32::WHITE),
+                    _ => (if held { style::pal().accent_soft } else { style::pal().panel_soft }, style::pal().text),
                 };
                 painter.rect_filled(r, 10.0, fill);
                 match key {

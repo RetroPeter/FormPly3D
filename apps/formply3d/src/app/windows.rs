@@ -29,6 +29,28 @@ impl FormPlyApp {
                     }
                 });
                 rule(ui);
+                setting_row(ui, t!("Darstellung", "Appearance"), |ui| {
+                    use egui::ThemePreference::{Dark, Light, System};
+                    // "System" only where the system tells its theme (a tablet does not)
+                    let themes: &[egui::ThemePreference] = if ui.ctx().system_theme().is_some() { &[System, Light, Dark] } else { &[Light, Dark] };
+                    let names: Vec<&str> = themes.iter().map(|t| match t {
+                        System => "System",
+                        Light => t!("Hell", "Light"),
+                        Dark => t!("Dunkel", "Dark"),
+                    }).collect();
+                    let mut idx = themes.iter().position(|t| *t == self.prefs.theme).unwrap_or(0);
+                    if pills(ui, &mut idx, &names) {
+                        self.prefs.theme = themes[idx];
+                        ui.ctx().set_theme(self.prefs.theme);
+                        self.prefs.save();
+                    }
+                    hint(ui, match themes[idx] {
+                        System => t!("Folgt der Einstellung des Geräts.", "Follows the device's setting."),
+                        Light => t!("Immer hell, unabhängig vom Gerät.", "Always light, whatever the device says."),
+                        Dark => t!("Immer dunkel, unabhängig vom Gerät.", "Always dark, whatever the device says."),
+                    });
+                });
+                rule(ui);
                 setting_row(ui, t!("Maßeinheit", "Units"), |ui| {
                     let mut idx = crate::prefs::UNITS.iter().position(|(u, _)| *u == self.prefs.units).unwrap_or(0);
                     if pills(ui, &mut idx, &crate::prefs::UNITS.map(|u| u.0)) {
@@ -214,7 +236,7 @@ impl FormPlyApp {
                             .map(|n| n.to_string_lossy().to_string())
                             .unwrap_or_else(|| if e.name.is_empty() || e.name == "Untitled" { t!("Unbenannt", "Untitled").into() } else { e.name.clone() });
                         ui.label(egui::RichText::new(name).strong());
-                        ui.label(egui::RichText::new(tf!("{} Elemente · gesichert vor {}", "{} items · saved {} ago", e.features, ago(when))).size(11.5).color(style::TEXT_DIM));
+                        ui.label(egui::RichText::new(tf!("{} Elemente · gesichert vor {}", "{} items · saved {} ago", e.features, ago(when))).size(11.5).color(style::pal().text_dim));
                     });
                     ui.add_space(4.0);
                     ui.push_id(&e.id, |ui| match centered_buttons(ui, &[Btn::plain(t!("Verwerfen", "Discard"), false), Btn::main(t!("Öffnen", "Open"), true, true)]) {
@@ -281,7 +303,7 @@ impl<'a, T> Btn<'a, T> {
 pub(crate) fn centered_buttons<T: Copy>(ui: &mut egui::Ui, buttons: &[Btn<T>]) -> Option<T> {
     let texts: Vec<String> = buttons.iter().map(|b| b.text.to_string()).collect();
     let font = egui::TextStyle::Button.resolve(ui.style());
-    let own: Vec<f32> = texts.iter().map(|t| (ui.fonts_mut(|f| f.layout_no_wrap(t.clone(), font.clone(), style::TEXT).size().x) + 28.0).max(96.0)).collect();
+    let own: Vec<f32> = texts.iter().map(|t| (ui.fonts_mut(|f| f.layout_no_wrap(t.clone(), font.clone(), style::pal().text).size().x) + 28.0).max(96.0)).collect();
     let gap = 8.0;
     let gaps = gap * (buttons.len().saturating_sub(1)) as f32;
     // all as wide as the widest, unless that row would not fit: then each as wide as its text
@@ -294,7 +316,7 @@ pub(crate) fn centered_buttons<T: Copy>(ui: &mut egui::Ui, buttons: &[Btn<T>]) -
         ui.add_space(((ui.available_width() - total) / 2.0).max(0.0));
         for ((button, text), w) in buttons.iter().zip(&texts).zip(widths) {
             let (b, enabled) = match button.main {
-                Some(ready) => (egui::Button::new(egui::RichText::new(text).color(egui::Color32::WHITE)).fill(style::ACCENT), ready),
+                Some(ready) => (egui::Button::new(egui::RichText::new(text).color(egui::Color32::WHITE)).fill(style::pal().accent_fill), ready),
                 None => (egui::Button::new(text.as_str()), true),
             };
             if ui.add_enabled_ui(enabled, |ui| ui.add_sized([w, 32.0], b.corner_radius(14.0))).inner.clicked() {
@@ -320,7 +342,7 @@ pub(super) fn setting_row(ui: &mut egui::Ui, label: &str, add: impl FnOnce(&mut 
     ui.horizontal_top(|ui| {
         // a 220 px name column, then a 24 px gap; the name as tall as a row of pills
         let (r, _) = ui.allocate_exact_size(egui::vec2(244.0 - ui.spacing().item_spacing.x, 34.0), egui::Sense::hover());
-        ui.painter().text(r.left_center(), egui::Align2::LEFT_CENTER, label, egui::FontId::proportional(15.0), style::TEXT);
+        ui.painter().text(r.left_center(), egui::Align2::LEFT_CENTER, label, egui::FontId::proportional(15.0), style::pal().text);
         ui.vertical(add);
     });
 }
@@ -332,7 +354,7 @@ fn rule(ui: &mut egui::Ui) {
 
 /// A short explanation under a setting's choices.
 pub(super) fn hint(ui: &mut egui::Ui, text: &str) {
-    ui.add(egui::Label::new(egui::RichText::new(text).size(12.0).color(style::TEXT_DIM)).wrap());
+    ui.add(egui::Label::new(egui::RichText::new(text).size(12.0).color(style::pal().text_dim)).wrap());
 }
 
 /// Choices as round pills, the picked one filled in the accent. True when the pick changed.
@@ -342,10 +364,10 @@ pub(super) fn pills(ui: &mut egui::Ui, value: &mut usize, choices: &[&str]) -> b
         ui.spacing_mut().item_spacing.x = 8.0;
         for (i, c) in choices.iter().enumerate() {
             let on = *value == i;
-            let text = egui::RichText::new(*c).size(14.5).color(if on { egui::Color32::WHITE } else { style::TEXT });
+            let text = egui::RichText::new(*c).size(14.5).color(if on { egui::Color32::WHITE } else { style::pal().text });
             let b = egui::Button::new(text)
-                .fill(if on { style::ACCENT } else { style::PANEL_SOFT })
-                .stroke(egui::Stroke::new(1.0, if on { style::ACCENT } else { style::LINE }))
+                .fill(if on { style::pal().accent_fill } else { style::pal().panel_soft })
+                .stroke(egui::Stroke::new(1.0, if on { style::pal().accent_fill } else { style::pal().line }))
                 .corner_radius(18.0)
                 .min_size(egui::vec2(0.0, 34.0));
             if ui.add(b).clicked() && !on {
@@ -362,12 +384,12 @@ const REPO: &str = "https://github.com/RetroPeter/FormPly3D";
 
 /// The about window's content, centred.
 fn about_body(ui: &mut egui::Ui) {
-    let dim = egui::Color32::from_rgb(0x4A, 0x50, 0x5C);
+    let dim = style::pal().text_body;
     ui.add_space(8.0);
     // name and version
     let mut head = egui::text::LayoutJob::default();
-    head.append("FormPly3D  ", 0.0, egui::TextFormat { font_id: egui::FontId::proportional(28.0), color: style::TEXT, ..Default::default() });
-    head.append(env!("CARGO_PKG_VERSION"), 0.0, egui::TextFormat { font_id: egui::FontId::proportional(20.0), color: style::TEXT_DIM, valign: egui::Align::BOTTOM, ..Default::default() });
+    head.append("FormPly3D  ", 0.0, egui::TextFormat { font_id: egui::FontId::proportional(28.0), color: style::pal().text, ..Default::default() });
+    head.append(env!("CARGO_PKG_VERSION"), 0.0, egui::TextFormat { font_id: egui::FontId::proportional(20.0), color: style::pal().text_dim, valign: egui::Align::BOTTOM, ..Default::default() });
     ui.label(head);
     ui.add_space(4.0);
     ui.label(egui::RichText::new("© 2026 Peter Schäfer (RetroPeter)").size(14.0));
@@ -378,10 +400,10 @@ fn about_body(ui: &mut egui::Ui) {
     ui.separator();
     ui.add_space(12.0);
     // supporting the project
-    egui::Frame::new().fill(egui::Color32::from_rgb(0xFF, 0xF8, 0xE1)).stroke(egui::Stroke::new(1.0, egui::Color32::from_rgb(0xF3, 0xE2, 0xA6))).corner_radius(12.0).inner_margin(16.0).show(ui, |ui| {
+    egui::Frame::new().fill(style::pal().note).stroke(egui::Stroke::new(1.0, style::pal().note_line)).corner_radius(12.0).inner_margin(16.0).show(ui, |ui| {
         ui.set_width(ui.available_width());
         ui.vertical_centered(|ui| {
-            ui.label(egui::RichText::new(t!("Wenn du das Projekt unterstützen willst, freue ich mich über einen Kaffee. FormPly3D bleibt kostenlos und frei.", "If you want to support the project, I'd be glad of a coffee. FormPly3D stays free of charge and free software.")).size(14.0).color(style::TEXT));
+            ui.label(egui::RichText::new(t!("Wenn du das Projekt unterstützen willst, freue ich mich über einen Kaffee. FormPly3D bleibt kostenlos und frei.", "If you want to support the project, I'd be glad of a coffee. FormPly3D stays free of charge and free software.")).size(14.0).color(style::pal().text));
             ui.add_space(8.0);
             let b = egui::Button::new(egui::RichText::new("      Buy me a coffee").size(15.0).strong().color(egui::Color32::BLACK)).fill(egui::Color32::from_rgb(0xFF, 0xDD, 0x00)).stroke(egui::Stroke::NONE).corner_radius(10.0).min_size(egui::vec2(0.0, 40.0));
             let r = ui.add(b);
@@ -401,20 +423,20 @@ fn about_body(ui: &mut egui::Ui) {
     ui.separator();
     ui.add_space(8.0);
     // the intended use (product liability law from 9 December 2026: what the program is for)
-    ui.label(egui::RichText::new(t!("Zweckbestimmung und Nutzungshinweise", "Intended use and notes")).size(17.0).strong().color(style::TEXT));
+    ui.label(egui::RichText::new(t!("Zweckbestimmung und Nutzungshinweise", "Intended use and notes")).size(17.0).strong().color(style::pal().text));
     ui.add_space(6.0);
     for (head, body) in INTENDED_USE {
         let mut job = egui::text::LayoutJob::default();
         job.wrap.max_width = ui.available_width();
         job.halign = egui::Align::Center;
-        job.append(head.get(), 0.0, egui::TextFormat { font_id: egui::FontId::proportional(13.5), color: style::TEXT, ..Default::default() });
+        job.append(head.get(), 0.0, egui::TextFormat { font_id: egui::FontId::proportional(13.5), color: style::pal().text, ..Default::default() });
         // the font has no bold face: the heading stands out in the darker text colour
         job.append(" ", 0.0, egui::TextFormat { font_id: egui::FontId::proportional(13.0), color: dim, ..Default::default() });
         job.append(body.get(), 0.0, egui::TextFormat { font_id: egui::FontId::proportional(13.0), color: dim, ..Default::default() });
         ui.label(job);
         ui.add_space(6.0);
     }
-    ui.hyperlink_to(egui::RichText::new(t!("Fehler und Sicherheitslücken melden", "Report problems and security issues")).size(13.0).color(style::ACCENT), format!("{REPO}/issues"));
+    ui.hyperlink_to(egui::RichText::new(t!("Fehler und Sicherheitslücken melden", "Report problems and security issues")).size(13.0).color(style::pal().accent), format!("{REPO}/issues"));
     ui.add_space(8.0);
 }
 
@@ -422,12 +444,12 @@ fn about_body(ui: &mut egui::Ui) {
 fn link_row(ui: &mut egui::Ui, links: &[(&str, String)]) {
     let font = egui::FontId::proportional(14.0);
     let gap = 18.0;
-    let total: f32 = links.iter().map(|(l, _)| ui.fonts_mut(|f| f.layout_no_wrap((*l).to_string(), font.clone(), style::ACCENT).size().x)).sum::<f32>() + gap * (links.len() - 1) as f32;
+    let total: f32 = links.iter().map(|(l, _)| ui.fonts_mut(|f| f.layout_no_wrap((*l).to_string(), font.clone(), style::pal().accent).size().x)).sum::<f32>() + gap * (links.len() - 1) as f32;
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = gap;
         ui.add_space(((ui.available_width() - total) / 2.0).max(0.0));
         for (label, url) in links {
-            ui.hyperlink_to(egui::RichText::new(*label).size(14.0).color(style::ACCENT), url);
+            ui.hyperlink_to(egui::RichText::new(*label).size(14.0).color(style::pal().accent), url);
         }
     });
 }

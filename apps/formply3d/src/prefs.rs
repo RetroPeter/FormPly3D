@@ -51,6 +51,8 @@ pub struct Prefs {
     pub printer_size: [f64; 3],
     /// The window's language: "de" or "en".
     pub language: String,
+    /// The look: the system's, or always light or dark.
+    pub theme: egui::ThemePreference,
     /// The guided first steps were done or skipped.
     pub tour_done: bool,
     /// What a finger does in the view (app/touch.rs): with confirmation by default on the iPad.
@@ -89,7 +91,7 @@ fn auto() -> String {
 
 impl Default for Prefs {
     fn default() -> Self {
-        Prefs { recent: Vec::new(), units: "mm".into(), autosave: true, msaa: 4, backend: auto(), slicer: String::new(), printer: "kobra-s1".into(), printer_size: [250.0, 250.0, 250.0], language: "de".into(), tour_done: false, finger: if crate::platform::MOBILE { Finger::Confirm } else { Finger::Direct }, snap_grid: true, snap_points: true, grid_mm: 1.0, rail_labels: !crate::platform::MOBILE, print_overhang: 45.0, print_wall: 0.8, history_open: !crate::platform::MOBILE }
+        Prefs { recent: Vec::new(), units: "mm".into(), autosave: true, msaa: 4, backend: auto(), slicer: String::new(), printer: "kobra-s1".into(), printer_size: [250.0, 250.0, 250.0], language: "de".into(), theme: egui::ThemePreference::System, tour_done: false, finger: if crate::platform::MOBILE { Finger::Confirm } else { Finger::Direct }, snap_grid: true, snap_points: true, grid_mm: 1.0, rail_labels: !crate::platform::MOBILE, print_overhang: 45.0, print_wall: 0.8, history_open: !crate::platform::MOBILE }
     }
 }
 

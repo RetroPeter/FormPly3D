@@ -68,7 +68,7 @@ impl View {
         let scene = self.scene.as_ref()?;
         let mut best: Option<(f32, EdgePick)> = None;
         for (i, line) in scene.lines.iter().enumerate() {
-            if line.color != cad_engine::view::colors::EDGE {
+            if line.color != self.edge {
                 continue;
             }
             for seg in line.points.windows(2) {
@@ -92,7 +92,7 @@ impl View {
     /// The body corner nearest to `pos` on screen (within 12 points): an end of an edge in sight.
     pub fn corner_at(&self, pos: egui::Pos2) -> Option<[f64; 3]> {
         let scene = self.scene.as_ref()?;
-        let ends = scene.lines.iter().filter(|l| l.color == cad_engine::view::colors::EDGE).flat_map(|l| l.points.first().into_iter().chain(l.points.last()));
+        let ends = scene.lines.iter().filter(|l| l.color == self.edge).flat_map(|l| l.points.first().into_iter().chain(l.points.last()));
         ends.filter_map(|&p| Some((self.project(p)?.distance(pos), p)))
             .filter(|(d, p)| *d < 12.0 && !cut_away(scene, *p) && !self.hidden(scene, *p))
             .min_by(|a, b| a.0.total_cmp(&b.0))
@@ -104,7 +104,7 @@ impl View {
     pub fn reach_along(&self, origin: cad_record::Vec3, dir: cad_record::Vec3) -> Option<(f64, f64)> {
         use cad_view::vec::Vec3Ops;
         let scene = self.scene.as_ref()?;
-        let t = scene.lines.iter().filter(|l| l.color == cad_engine::view::colors::EDGE).flat_map(|l| l.points.iter()).map(|&p| (p - origin).dot(dir));
+        let t = scene.lines.iter().filter(|l| l.color == self.edge).flat_map(|l| l.points.iter()).map(|&p| (p - origin).dot(dir));
         t.fold(None, |r: Option<(f64, f64)>, t| Some(r.map_or((t, t), |(lo, hi)| (lo.min(t), hi.max(t)))))
     }
 
@@ -439,7 +439,7 @@ impl View {
     /// rounds it), `line` itself not among them.
     pub fn tangent_chain(&self, line: usize) -> Vec<usize> {
         let Some(scene) = self.scene.as_ref() else { return Vec::new() };
-        let edges: Vec<(usize, &[cad_record::Vec3])> = scene.lines.iter().enumerate().filter(|(_, l)| l.color == cad_engine::view::colors::EDGE && l.points.len() >= 2).map(|(i, l)| (i, l.points.as_slice())).collect();
+        let edges: Vec<(usize, &[cad_record::Vec3])> = scene.lines.iter().enumerate().filter(|(_, l)| l.color == self.edge && l.points.len() >= 2).map(|(i, l)| (i, l.points.as_slice())).collect();
         let mut chain = vec![line];
         let mut todo = vec![line];
         while let Some(at) = todo.pop() {

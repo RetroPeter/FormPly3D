@@ -348,7 +348,7 @@ impl FormPlyApp {
             }
         }
         painter.circle_filled(sc, 5.0, egui::Color32::WHITE);
-        painter.circle_stroke(sc, 5.0, egui::Stroke::new(2.0, style::TEXT));
+        painter.circle_stroke(sc, 5.0, egui::Stroke::new(2.0, style::pal().text));
         if active.is_some() {
             let o = m.offset_mm();
             let text = match active {
@@ -373,7 +373,7 @@ impl FormPlyApp {
                     ui.label(egui::RichText::new(t!("Bewegen/Drehen: Körper antippen", "Move: tap a body")).strong());
                 }
                 Some(m) => {
-                    ui.label(egui::RichText::new(feature_name(&m.body)).strong().color(style::ACCENT));
+                    ui.label(egui::RichText::new(feature_name(&m.body)).strong().color(style::pal().accent));
                     ui.separator();
                     style::dim(ui, t!("Verschieben", "Move"));
                     for i in 0..3 {
@@ -391,13 +391,13 @@ impl FormPlyApp {
                     for i in 0..3 {
                         let on = m.turn_axis == i;
                         let text = egui::RichText::new(AXIS_NAME[i]).strong().color(if on { egui::Color32::WHITE } else { AXIS_COLOR[i] });
-                        if ui.add(egui::Button::new(text).fill(if on { AXIS_COLOR[i] } else { style::PANEL_SOFT }).corner_radius(8.0).min_size(egui::vec2(24.0, 22.0))).clicked() {
+                        if ui.add(egui::Button::new(text).fill(if on { AXIS_COLOR[i] } else { style::pal().panel_soft }).corner_radius(8.0).min_size(egui::vec2(24.0, 22.0))).clicked() {
                             m.turn_axis = i;
                         }
                     }
                     ui.separator();
                     ui.checkbox(&mut m.copy, t!("Kopie", "Copy"));
-                    ui.add(egui::Label::new(egui::RichText::new(t!("Pfeile und Ringe ziehen", "Drag arrows and rings")).size(11.0).color(style::TEXT_DIM)).extend());
+                    ui.add(egui::Label::new(egui::RichText::new(t!("Pfeile und Ringe ziehen", "Drag arrows and rings")).size(11.0).color(style::pal().text_dim)).extend());
                     buttons.main(t!("Fertig", "Done"), true);
                 }
             }

@@ -460,7 +460,7 @@ impl FormPlyApp {
         let Some(b) = self.body_state() else { return };
         if !self.live.showing() {
             for f in b.setup.faces() {
-                self.view.draw_face(painter, f, style::ACCENT.gamma_multiply(0.45));
+                self.view.draw_face(painter, f, style::pal().accent.gamma_multiply(0.45));
             }
         }
         if let Setup::Axis { from } | Setup::Point { from } = &b.setup {
@@ -477,7 +477,7 @@ impl FormPlyApp {
                 (true, _) => tf!("Werkzeug · {name}", "tool · {name}"),
                 _ => name,
             };
-            painter.circle_filled(at, 4.0, style::ACCENT);
+            painter.circle_filled(at, 4.0, style::pal().accent);
             crate::direct::label(painter, at + egui::vec2(0.0, -18.0), &text, true);
         }
     }
@@ -579,7 +579,7 @@ impl FormPlyApp {
         // edited on a copy: the tool's state as it was stays readable meanwhile (the preview
         // label reads it)
         let (_, pressed) = style::tool_bar(ctx, "bodytoolbar", |ui, buttons| {
-            ui.label(egui::RichText::new(tool.title()).strong().color(style::ACCENT));
+            ui.label(egui::RichText::new(tool.title()).strong().color(style::pal().accent));
             ui.separator();
             setup_inputs(ui, &mut b.setup, &sketches);
             let ready = self.body_command(&b).is_some();

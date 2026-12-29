@@ -87,11 +87,11 @@ impl FormPlyApp {
                 finding(ui, overhang, t!("Überhänge", "Overhangs"), OVERHANG, true);
                 finding(ui, thin, t!("Dünne Wände", "Thin walls"), THIN, false);
                 if overhang.0 <= 0.0 && thin.0 <= 0.0 {
-                    ui.colored_label(style::OK, t!("Alles druckbar", "All printable"));
+                    ui.colored_label(style::pal().ok, t!("Alles druckbar", "All printable"));
                 }
                 match &too_large {
-                    Some(Some(by)) => ui.colored_label(style::ACCENT, tf!("Zu groß für {printer}: {by}", "Too large for {printer}: {by}")),
-                    Some(None) => ui.colored_label(style::OK, tf!("Passt auf {printer}", "Fits {printer}")),
+                    Some(Some(by)) => ui.colored_label(style::pal().accent, tf!("Zu groß für {printer}: {by}", "Too large for {printer}: {by}")),
+                    Some(None) => ui.colored_label(style::pal().ok, tf!("Passt auf {printer}", "Fits {printer}")),
                     None => return,
                 };
             });

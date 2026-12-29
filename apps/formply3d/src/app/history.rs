@@ -109,15 +109,15 @@ impl FormPlyApp {
                 for (index, Row { id, name, suppressed, is_sketch, label, failed }) in rows.iter().enumerate() {
                     let active = self.session.active_sketch == Some(*id);
                     let open = self.selected_feature == Some(*id);
-                    let fill = if active || open || marked == Some(*id) || self.steps_picked.contains(id) { style::ACCENT_SOFT } else { style::PANEL_SOFT };
+                    let fill = if active || open || marked == Some(*id) || self.steps_picked.contains(id) { style::pal().accent_soft } else { style::pal().panel_soft };
                     let resp = egui::Frame::new().fill(fill).corner_radius(8.0).inner_margin(egui::Margin::symmetric(10, 6)).show(ui, |ui| {
                         ui.set_width(width - 44.0);
                         let mut text = egui::RichText::new(label.as_str());
                         if *suppressed {
-                            text = text.strikethrough().color(style::TEXT_DIM);
+                            text = text.strikethrough().color(style::pal().text_dim);
                         }
                         if active || open {
-                            text = text.color(style::ACCENT).strong();
+                            text = text.color(style::pal().accent).strong();
                         }
                         let mut head = None;
                         ui.horizontal(|ui| {
@@ -139,21 +139,21 @@ impl FormPlyApp {
                                 // sketch being drawn, which Verwerfen throws away
                                 if !active {
                                     let (r, bin) = ui.allocate_exact_size(egui::vec2(22.0, 22.0), egui::Sense::click());
-                                    icons::paint(ui.painter(), r.shrink(4.0), Icon::Trash, if bin.hovered() { style::ACCENT } else { style::TEXT_DIM });
+                                    icons::paint(ui.painter(), r.shrink(4.0), Icon::Trash, if bin.hovered() { style::pal().accent } else { style::pal().text_dim });
                                     if bin.on_hover_text(t!("Diesen Schritt löschen", "Delete this step")).clicked() {
                                         delete = Some((*id, label.clone()));
                                     }
                                 }
                                 if let Some(why) = failed {
                                     let (r, warn) = ui.allocate_exact_size(egui::vec2(22.0, 22.0), egui::Sense::hover());
-                                    icons::paint(ui.painter(), r.shrink(4.0), Icon::Warning, style::ACCENT);
+                                    icons::paint(ui.painter(), r.shrink(4.0), Icon::Warning, style::pal().accent);
                                     warn.on_hover_text(why.as_str());
                                 }
                                 if *is_sketch {
                                     // the eye: the sketch shown or hidden (the bodies made from it stay)
                                     let shown = cad_engine::view::sketch_shown(&self.session, *id);
                                     let (r, eye) = ui.allocate_exact_size(egui::vec2(22.0, 22.0), egui::Sense::click());
-                                    icons::paint(ui.painter(), r.shrink(3.0), if shown { Icon::Eye } else { Icon::EyeOff }, if shown { style::ICON } else { style::TEXT_DIM });
+                                    icons::paint(ui.painter(), r.shrink(3.0), if shown { Icon::Eye } else { Icon::EyeOff }, if shown { style::pal().icon } else { style::pal().text_dim });
                                     if eye.on_hover_text(if shown { t!("Skizze ausblenden", "Hide the sketch") } else { t!("Skizze einblenden", "Show the sketch") }).clicked() {
                                         let done = if shown { tf!("{label} ausgeblendet", "{label} hidden") } else { tf!("{label} eingeblendet", "{label} shown") };
                                         action = Some(("browser.visibility", json!({ "items": [name], "visible": !shown }), done));
@@ -179,7 +179,7 @@ impl FormPlyApp {
                             return;
                         }
                         if let Some(why) = failed {
-                            ui.label(egui::RichText::new(why.as_str()).size(11.5).color(style::ACCENT));
+                            ui.label(egui::RichText::new(why.as_str()).size(11.5).color(style::pal().accent));
                         }
                         // the feature's inputs, editable
                         if self.inputs_for != Some((*id, self.revision)) {
@@ -188,11 +188,11 @@ impl FormPlyApp {
                         }
                         for input in &mut self.inputs {
                             ui.horizontal(|ui| {
-                                ui.label(egui::RichText::new(&input.label).size(12.0).color(style::TEXT_DIM));
+                                ui.label(egui::RichText::new(&input.label).size(12.0).color(style::pal().text_dim));
                                 let e = super::keypad::number(ui, egui::TextEdit::singleline(&mut input.value).desired_width(80.0));
                                 if let Some((name, _)) = &input.linked {
                                     e.clone().on_hover_text(tf!("Parameter „{name}“: ändert alle Elemente, die ihn nutzen", "Parameter “{name}”: changes every feature that uses it"));
-                                    ui.label(egui::RichText::new(name).size(11.0).color(style::ACCENT));
+                                    ui.label(egui::RichText::new(name).size(11.0).color(style::pal().accent));
                                 }
                                 if e.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
                                     let target = input.linked.as_ref().map_or(input.param.clone(), |(n, _)| n.clone());
@@ -241,14 +241,14 @@ impl FormPlyApp {
                         ui.ctx().set_cursor_icon(egui::CursorIcon::Grabbing);
                         if to != from {
                             let y = places.get(slot).map_or_else(|| places[slot - 1].bottom() + 2.0, |r| r.top() - 2.0);
-                            ui.painter().hline(ui.max_rect().x_range(), y, egui::Stroke::new(2.0, style::ACCENT));
+                            ui.painter().hline(ui.max_rect().x_range(), y, egui::Stroke::new(2.0, style::pal().accent));
                         }
                     }
                 }
                 // the reference pictures: part of the design, outside the order of the steps
                 if !self.session.doc.canvases.is_empty() {
                     ui.add_space(4.0);
-                    ui.label(egui::RichText::new(t!("Referenzbilder", "Reference pictures")).size(11.0).color(style::TEXT_DIM));
+                    ui.label(egui::RichText::new(t!("Referenzbilder", "Reference pictures")).size(11.0).color(style::pal().text_dim));
                     self.reference_rows(ui, width);
                 }
             });
@@ -337,7 +337,7 @@ impl FormPlyApp {
     fn shape_rows(&mut self, ui: &mut egui::Ui, id: u64, delete: &mut Option<(u64, Vec<String>, String)>, hot: &mut Option<crate::direct::Shape>) {
         let shapes = self.shapes_of_sketch(id);
         if shapes.is_empty() {
-            ui.label(egui::RichText::new(t!("Keine Formen", "No shapes")).size(11.0).color(style::TEXT_DIM));
+            ui.label(egui::RichText::new(t!("Keine Formen", "No shapes")).size(11.0).color(style::pal().text_dim));
         }
         for shape in shapes.iter() {
             let label = shape_label(shape.kind);
@@ -347,7 +347,7 @@ impl FormPlyApp {
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     let (r, bin) = ui.allocate_exact_size(egui::vec2(22.0, 22.0), egui::Sense::click());
                     let over = bin.hovered();
-                    icons::paint(ui.painter(), r.shrink(4.0), Icon::Trash, if over { style::ACCENT } else { style::TEXT_DIM });
+                    icons::paint(ui.painter(), r.shrink(4.0), Icon::Trash, if over { style::pal().accent } else { style::pal().text_dim });
                     if bin.on_hover_text(t!("Diese Form löschen", "Delete this shape")).clicked() {
                         *delete = Some((id, shape.curves.clone(), label.clone()));
                     }
@@ -376,7 +376,7 @@ impl FormPlyApp {
         let painter = ctx.layer_painter(egui::LayerId::new(egui::Order::Middle, egui::Id::unique("shape_hint"))).with_clip_rect(self.view.rect);
         for line in &shape.outline {
             let pts: Vec<egui::Pos2> = line.iter().filter_map(|q| self.view.project(shape.frame.at(*q))).collect();
-            painter.add(egui::Shape::line(pts, egui::Stroke::new(3.0, style::ACCENT)));
+            painter.add(egui::Shape::line(pts, egui::Stroke::new(3.0, style::pal().accent)));
         }
     }
 
@@ -427,7 +427,7 @@ pub(crate) fn delete_shape_commands(sketch: u64, curves: &[String]) -> Vec<(Stri
 pub(super) fn fold_button(ui: &mut egui::Ui, unfolded: bool) -> egui::Response {
     let (r, resp) = ui.allocate_exact_size(egui::vec2(16.0, 18.0), egui::Sense::click());
     let c = r.center();
-    let color = if resp.hovered() { style::ACCENT } else { style::TEXT_DIM };
+    let color = if resp.hovered() { style::pal().accent } else { style::pal().text_dim };
     let pts = if unfolded { vec![c + egui::vec2(-4.0, -2.0), c + egui::vec2(4.0, -2.0), c + egui::vec2(0.0, 3.0)] } else { vec![c + egui::vec2(-2.0, -4.0), c + egui::vec2(3.0, 0.0), c + egui::vec2(-2.0, 4.0)] };
     ui.painter().add(egui::Shape::convex_polygon(pts, color, egui::Stroke::NONE));
     resp

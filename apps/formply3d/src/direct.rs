@@ -449,11 +449,11 @@ pub fn size_dimension(s: &Session, curve: &str, kind: &str) -> Option<(String, f
 /// when a label drawn earlier in this frame is already there (a corner's size and the pointer's
 /// position, say). Returns where it was drawn.
 pub fn label(painter: &egui::Painter, at: egui::Pos2, text: &str, strong: bool) -> egui::Rect {
-    let color = if strong { style::ACCENT } else { style::TEXT };
+    let color = if strong { style::pal().accent } else { style::pal().text };
     let galley = painter.layout_no_wrap(text.to_string(), egui::FontId::proportional(12.0), color);
     let r = free_spot(painter.ctx(), egui::Rect::from_center_size(at, galley.size() + egui::vec2(12.0, 6.0)));
-    painter.rect_filled(r, 7.0, style::PANEL);
-    painter.rect_stroke(r, 7.0, egui::Stroke::new(1.0, if strong { style::ACCENT } else { style::LINE }), egui::StrokeKind::Inside);
+    painter.rect_filled(r, 7.0, style::pal().panel);
+    painter.rect_stroke(r, 7.0, egui::Stroke::new(1.0, if strong { style::pal().accent } else { style::pal().line }), egui::StrokeKind::Inside);
     painter.galley(r.min + egui::vec2(6.0, 3.0), galley, color);
     r
 }
@@ -500,7 +500,7 @@ pub fn edge_label_at(a: egui::Pos2, b: egui::Pos2, inner: egui::Pos2) -> egui::P
 
 /// The box [`label`] would draw, without drawing it.
 pub fn label_rect(ctx: &egui::Context, at: egui::Pos2, text: &str) -> egui::Rect {
-    let size = ctx.fonts_mut(|f| f.layout_no_wrap(text.to_string(), egui::FontId::proportional(12.0), style::TEXT).size());
+    let size = ctx.fonts_mut(|f| f.layout_no_wrap(text.to_string(), egui::FontId::proportional(12.0), style::pal().text).size());
     egui::Rect::from_center_size(at, size + egui::vec2(12.0, 6.0))
 }
 
@@ -514,7 +514,7 @@ pub fn center_dot(painter: &egui::Painter, at: egui::Pos2, hot: bool) {
 /// Marks what a point snapped to: a ring on a point, a diamond on a rim, a small square on the
 /// grid.
 pub fn snap_mark(painter: &egui::Painter, at: egui::Pos2, snapped: Snapped) {
-    let stroke = egui::Stroke::new(2.0, style::OK);
+    let stroke = egui::Stroke::new(2.0, style::pal().ok);
     match snapped {
         Snapped::Point => {
             painter.circle_stroke(at, 7.0, stroke);
@@ -524,7 +524,7 @@ pub fn snap_mark(painter: &egui::Painter, at: egui::Pos2, snapped: Snapped) {
             painter.add(egui::Shape::closed_line(vec![v(0.0, -7.0), v(7.0, 0.0), v(0.0, 7.0), v(-7.0, 0.0)], stroke));
         }
         Snapped::Grid => {
-            painter.rect_stroke(egui::Rect::from_center_size(at, egui::vec2(8.0, 8.0)), 1.0, egui::Stroke::new(1.5, style::OK), egui::StrokeKind::Middle);
+            painter.rect_stroke(egui::Rect::from_center_size(at, egui::vec2(8.0, 8.0)), 1.0, egui::Stroke::new(1.5, style::pal().ok), egui::StrokeKind::Middle);
         }
         Snapped::Free => {}
     }
@@ -532,15 +532,15 @@ pub fn snap_mark(painter: &egui::Painter, at: egui::Pos2, snapped: Snapped) {
 
 /// An arrow from `from` to `to` with a round handle at its tip.
 pub fn arrow(painter: &egui::Painter, from: egui::Pos2, to: egui::Pos2, hot: bool) {
-    let stroke = egui::Stroke::new(if hot { 3.5 } else { 2.5 }, style::ACCENT);
+    let stroke = egui::Stroke::new(if hot { 3.5 } else { 2.5 }, style::pal().accent);
     painter.line_segment([from, to], stroke);
     let dir = (to - from).normalized();
     if dir.x.is_finite() {
         let n = egui::vec2(-dir.y, dir.x);
         let back = to - dir * 12.0;
-        painter.add(egui::Shape::convex_polygon(vec![to, back + n * 6.0, back - n * 6.0], style::ACCENT, egui::Stroke::NONE));
+        painter.add(egui::Shape::convex_polygon(vec![to, back + n * 6.0, back - n * 6.0], style::pal().accent, egui::Stroke::NONE));
     }
-    painter.circle_filled(to + dir * 8.0, if hot { 9.0 } else { 7.0 }, style::ACCENT);
+    painter.circle_filled(to + dir * 8.0, if hot { 9.0 } else { 7.0 }, style::pal().accent);
     painter.circle_filled(to + dir * 8.0, 3.0, egui::Color32::WHITE);
 }
 

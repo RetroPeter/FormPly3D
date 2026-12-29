@@ -35,8 +35,8 @@ impl FormPlyApp {
                 ui.spacing_mut().item_spacing.x = 4.0;
                 for (k, label, tip) in PUSH_OPERATIONS {
                     let on = self.values.operation == k;
-                    let color = if on && OPERATIONS[k].0 == "cut" { style::CUT } else if on { style::ACCENT } else { style::TEXT_DIM };
-                    let b = egui::Button::new(egui::RichText::new(label).color(color).strong()).fill(if on { style::ACCENT_SOFT } else { style::PANEL_SOFT }).corner_radius(12.0).min_size(egui::vec2(0.0, 30.0));
+                    let color = if on && OPERATIONS[k].0 == "cut" { style::pal().cut } else if on { style::pal().accent } else { style::pal().text_dim };
+                    let b = egui::Button::new(egui::RichText::new(label).color(color).strong()).fill(if on { style::pal().accent_soft } else { style::pal().panel_soft }).corner_radius(12.0).min_size(egui::vec2(0.0, 30.0));
                     if ui.add(b).on_hover_text(tip).clicked() {
                         self.values.operation = k;
                     }
@@ -57,9 +57,9 @@ impl FormPlyApp {
             } else {
                 t!("Pfeil ziehen · minus = Gegenrichtung", "Drag the arrow · minus = the other way")
             };
-            ui.label(egui::RichText::new(hint).size(11.0).color(style::TEXT_DIM));
+            ui.label(egui::RichText::new(hint).size(11.0).color(style::pal().text_dim));
             if let PushTarget::Face(f) = &push.target {
-                ui.label(egui::RichText::new(tf!("1 Fläche · {} mm²", "1 face · {} mm²", super::ops::decimal(self.view.face_area(f), 1))).size(11.0).color(style::TEXT_DIM));
+                ui.label(egui::RichText::new(tf!("1 Fläche · {} mm²", "1 face · {} mm²", super::ops::decimal(self.view.face_area(f), 1))).size(11.0).color(style::pal().text_dim));
             }
             buttons.main(t!("Fertig", "Done"), true);
             buttons.cancel(t!("Abbrechen", "Cancel"));

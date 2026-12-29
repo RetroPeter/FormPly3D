@@ -34,9 +34,9 @@ impl FormPlyApp {
                     }
                     let (rect, menu) = ui.allocate_exact_size(egui::vec2(36.0, 36.0), egui::Sense::click());
                     if menu.hovered() {
-                        ui.painter().rect_filled(rect, 10.0, style::PANEL_SOFT);
+                        ui.painter().rect_filled(rect, 10.0, style::pal().panel_soft);
                     }
-                    icons::paint(ui.painter(), rect.shrink(8.0), Icon::Dots, style::ICON);
+                    icons::paint(ui.painter(), rect.shrink(8.0), Icon::Dots, style::pal().icon);
                     let menu = menu.on_hover_text(t!("Speichern, exportieren, an Slicer senden …", "Save, export, send to a slicer …"));
                     egui::Popup::menu(&menu).align(egui::RectAlign::BOTTOM_END).gap(6.0).show(|ui| self.design_menu(ui));
                 });
@@ -82,7 +82,7 @@ impl FormPlyApp {
                 // why the name was refused, right under it
                 if let Some((msg, can_replace)) = &error {
                     ui.horizontal(|ui| {
-                        ui.label(egui::RichText::new(msg).size(12.5).color(style::ACCENT));
+                        ui.label(egui::RichText::new(msg).size(12.5).color(style::pal().accent));
                         if *can_replace {
                             replace = ui.button(t!("Ersetzen", "Replace")).on_hover_text(t!("Die andere Datei wird überschrieben", "The other file is overwritten")).clicked();
                         }

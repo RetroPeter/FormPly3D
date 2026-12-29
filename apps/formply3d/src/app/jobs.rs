@@ -96,7 +96,7 @@ impl FormPlyApp {
                 egui::Area::new(egui::Id::unique("job")).anchor(egui::Align2::CENTER_TOP, [0.0, 64.0]).interactable(false).show(ctx, |ui| {
                     style::pill().inner_margin(egui::Margin::symmetric(14, 6)).show(ui, |ui| {
                         ui.horizontal(|ui| {
-                            ui.add(egui::Spinner::new().size(14.0).color(style::ACCENT));
+                            ui.add(egui::Spinner::new().size(14.0).color(style::pal().accent));
                             let text = if secs < 2.0 { t!("Rechnet …", "Computing …").to_string() } else { tf!("Rechnet … {} s", "Computing … {} s", secs as u32) };
                             ui.label(text);
                         });

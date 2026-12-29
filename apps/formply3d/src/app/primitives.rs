@@ -10,7 +10,7 @@ impl FormPlyApp {
         let mut pick: Option<usize> = None;
         let mut close = false;
         let (_, pressed) = style::tool_bar(ctx, "primitivebar", |ui, buttons| {
-            ui.label(egui::RichText::new(t!("Grundkörper", "Primitives")).strong().color(style::ACCENT));
+            ui.label(egui::RichText::new(t!("Grundkörper", "Primitives")).strong().color(style::pal().accent));
             ui.separator();
             style::dim(ui, t!("Größe", "Size"));
             super::keypad::number(ui, egui::TextEdit::singleline(&mut size).desired_width(style::LENGTH_FIELD));

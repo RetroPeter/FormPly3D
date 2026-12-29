@@ -262,10 +262,10 @@ impl SyncPanel {
                     style::dim(ui, tf!("Designs: {}", "Designs: {}", megabytes(b)));
                 }
                 if old_server {
-                    ui.label(egui::RichText::new(t!("Für FormPly3D Vault bitte FormPly3D Sync auf Version 1.0 oder neuer aktualisieren.", "For FormPly3D Vault please update FormPly3D Sync to version 1.0 or later.")).size(11.5).color(style::TEXT_DIM));
+                    ui.label(egui::RichText::new(t!("Für FormPly3D Vault bitte FormPly3D Sync auf Version 1.0 oder neuer aktualisieren.", "For FormPly3D Vault please update FormPly3D Sync to version 1.0 or later.")).size(11.5).color(style::pal().text_dim));
                 }
                 if self.settings.account.remember && !self.vault_ok {
-                    ui.label(egui::RichText::new(t!("Hinweis: Die Passphrase konnte nicht im Schlüsselbund gespeichert werden. Nach einem Neustart fragt die App erneut.", "Note: the passphrase could not be stored in the keychain. After a restart the app asks again.")).size(11.5).color(style::TEXT_DIM));
+                    ui.label(egui::RichText::new(t!("Hinweis: Die Passphrase konnte nicht im Schlüsselbund gespeichert werden. Nach einem Neustart fragt die App erneut.", "Note: the passphrase could not be stored in the keychain. After a restart the app asks again.")).size(11.5).color(style::pal().text_dim));
                 }
                 ui.add_space(4.0);
                 ui.separator();
@@ -339,7 +339,7 @@ impl SyncPanel {
                     "Only files FormPly3D opens are synced: designs, 3D models (STEP, IGES, STL, 3MF, OBJ, glTF) and DXF. Pictures, PDFs and archives in the folder stay on this device.\n\nDesigns are encrypted on this device. Without the sync passphrase nobody can read them, not even the server. Keep it safe."
                 ))
                     .size(11.5)
-                    .color(style::TEXT_DIM),
+                    .color(style::pal().text_dim),
             );
             ui.add_space(6.0);
             {
@@ -357,7 +357,7 @@ impl SyncPanel {
 
     /// Shows the fingerprint of an untrusted certificate and lets the user trust it.
     fn pin_offer(&mut self, ui: &mut egui::Ui, offer: &PinOffer) {
-        egui::Frame::NONE.fill(style::ACCENT_SOFT).corner_radius(8.0).inner_margin(10.0).show(ui, |ui| {
+        egui::Frame::NONE.fill(style::pal().accent_soft).corner_radius(8.0).inner_margin(10.0).show(ui, |ui| {
             let title = if offer.changed { t!("Der Server zeigt ein anderes Zertifikat", "The server shows a different certificate") } else { t!("Diesem Server noch nicht vertraut", "This server is not trusted yet") };
             ui.label(egui::RichText::new(title).strong());
             ui.add_space(4.0);
@@ -390,7 +390,7 @@ impl SyncPanel {
 
     /// Most of the synced files are gone from the folder: delete them everywhere, or not.
     fn mass_delete(&mut self, ui: &mut egui::Ui, gone: usize, tracked: usize) {
-        egui::Frame::NONE.fill(style::ACCENT_SOFT).corner_radius(8.0).inner_margin(10.0).show(ui, |ui| {
+        egui::Frame::NONE.fill(style::pal().accent_soft).corner_radius(8.0).inner_margin(10.0).show(ui, |ui| {
             ui.label(egui::RichText::new(tf!("{gone} von {tracked} Dateien fehlen im Ordner", "{gone} of {tracked} files are missing from the folder")).strong());
             ui.add_space(4.0);
             ui.label(
@@ -421,7 +421,7 @@ impl SyncPanel {
     pub fn state(&self) -> (&'static str, egui::Color32) {
         let phase = self.phase();
         let text = match phase {
-            _ if !self.running() => return (t!("Sync einrichten", "Set up sync"), style::ICON),
+            _ if !self.running() => return (t!("Sync einrichten", "Set up sync"), style::pal().icon),
             Phase::Ok => t!("Synchronisiert", "Synced"),
             Phase::Error => t!("Sync-Fehler", "Sync error"),
             Phase::Off | Phase::Connecting | Phase::Syncing => t!("Gleicht ab …", "Syncing …"),
@@ -434,11 +434,11 @@ impl SyncPanel {
     pub fn button(&mut self, ui: &mut egui::Ui, open: bool) -> bool {
         let (rect, resp) = ui.allocate_exact_size(egui::vec2(36.0, 36.0), egui::Sense::click());
         if open {
-            ui.painter().rect_filled(rect, 10.0, style::ACCENT_SOFT);
+            ui.painter().rect_filled(rect, 10.0, style::pal().accent_soft);
         } else if resp.hovered() {
-            ui.painter().rect_filled(rect, 10.0, style::PANEL_SOFT);
+            ui.painter().rect_filled(rect, 10.0, style::pal().panel_soft);
         }
-        icons::paint(ui.painter(), rect.shrink(8.0), Icon::Cloud, if open { style::ACCENT } else { style::ICON });
+        icons::paint(ui.painter(), rect.shrink(8.0), Icon::Cloud, if open { style::pal().accent } else { style::pal().icon });
         let phase = self.phase();
         if phase != Phase::Off {
             ui.painter().circle_filled(rect.right_bottom() - egui::vec2(9.0, 9.0), 4.0, phase_color(phase));
@@ -450,10 +450,10 @@ impl SyncPanel {
 
 fn phase_color(p: Phase) -> egui::Color32 {
     match p {
-        Phase::Off => style::LINE,
+        Phase::Off => style::pal().line,
         Phase::Connecting | Phase::Syncing => egui::Color32::from_rgb(0xE0, 0x9A, 0x1F),
-        Phase::Ok => style::OK,
-        Phase::Error => style::ACCENT,
+        Phase::Ok => style::pal().ok,
+        Phase::Error => style::pal().accent,
     }
 }
 

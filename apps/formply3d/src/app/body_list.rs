@@ -114,7 +114,7 @@ impl FormPlyApp {
                                 action = Some(("browser.ungroup", json!({ "group": id }), tf!("Ordner {name} aufgelöst", "Folder {name} dissolved")));
                             }
                             let (r, eye) = ui.allocate_exact_size(egui::vec2(22.0, 22.0), egui::Sense::click());
-                            icons::paint(ui.painter(), r.shrink(3.0), if all_hidden { Icon::EyeOff } else { Icon::Eye }, style::ICON);
+                            icons::paint(ui.painter(), r.shrink(3.0), if all_hidden { Icon::EyeOff } else { Icon::Eye }, style::pal().icon);
                             if eye.on_hover_text(t!("Ordner ein-/ausblenden", "Show/hide the folder")).clicked() {
                                 action = Some(("browser.visibility", json!({ "items": items, "visible": all_hidden }), tf!("Ordner {name}", "Folder {name}")));
                             }
@@ -127,16 +127,16 @@ impl FormPlyApp {
                     ui.add_space(0.0);
                 }
                 let is_hidden = hidden.contains(&row.name);
-                egui::Frame::new().fill(style::PANEL_SOFT).corner_radius(8.0).inner_margin(egui::Margin::symmetric(6, 4)).show(ui, |ui| {
+                egui::Frame::new().fill(style::pal().panel_soft).corner_radius(8.0).inner_margin(egui::Margin::symmetric(6, 4)).show(ui, |ui| {
                     ui.set_width(width - 36.0);
                     ui.horizontal(|ui| {
                         ui.spacing_mut().item_spacing.x = 6.0;
                         // eye
                         let (r, eye) = ui.allocate_exact_size(egui::vec2(24.0, 24.0), egui::Sense::click());
                         if eye.hovered() {
-                            ui.painter().rect_filled(r, 6.0, style::PANEL);
+                            ui.painter().rect_filled(r, 6.0, style::pal().panel);
                         }
-                        icons::paint(ui.painter(), r.shrink(3.0), if is_hidden { Icon::EyeOff } else { Icon::Eye }, if is_hidden { style::TEXT_DIM } else { style::ICON });
+                        icons::paint(ui.painter(), r.shrink(3.0), if is_hidden { Icon::EyeOff } else { Icon::Eye }, if is_hidden { style::pal().text_dim } else { style::pal().icon });
                         if eye.on_hover_text(if is_hidden { t!("Einblenden", "Show") } else { t!("Ausblenden", "Hide") }).clicked() {
                             let name = feature_name(&row.name);
                             let done = if is_hidden { tf!("{name} eingeblendet", "{name} shown") } else { tf!("{name} ausgeblendet", "{name} hidden") };
@@ -146,7 +146,7 @@ impl FormPlyApp {
                         let (r, sw) = ui.allocate_exact_size(egui::vec2(18.0, 18.0), egui::Sense::click());
                         let c = row.color.unwrap_or(egui::Color32::from_rgb(0xA9, 0xAF, 0xBA));
                         ui.painter().circle_filled(r.center(), 7.5, c);
-                        ui.painter().circle_stroke(r.center(), 7.5, egui::Stroke::new(1.0, style::LINE));
+                        ui.painter().circle_stroke(r.center(), 7.5, egui::Stroke::new(1.0, style::pal().line));
                         let sw = sw.on_hover_text(t!("Farbe", "Colour"));
                         egui::Popup::menu(&sw).show(|ui| {
                             ui.horizontal_wrapped(|ui| {
@@ -155,7 +155,7 @@ impl FormPlyApp {
                                     let Some(col) = hex_color(hex) else { continue };
                                     let (r, b) = ui.allocate_exact_size(egui::vec2(24.0, 24.0), egui::Sense::click());
                                     ui.painter().circle_filled(r.center(), 10.0, col);
-                                    ui.painter().circle_stroke(r.center(), 10.0, egui::Stroke::new(if b.hovered() { 2.0 } else { 1.0 }, if b.hovered() { style::ACCENT } else { style::LINE }));
+                                    ui.painter().circle_stroke(r.center(), 10.0, egui::Stroke::new(if b.hovered() { 2.0 } else { 1.0 }, if b.hovered() { style::pal().accent } else { style::pal().line }));
                                     if b.on_hover_text(name).clicked() {
                                         action = Some(("appearance.assign", json!({ "bodies": [row.name], "color": hex }), tf!("{} ist jetzt {name}", "{} is now {name}", feature_name(&row.name))));
                                         ui.close();
@@ -182,7 +182,7 @@ impl FormPlyApp {
                             _ => {
                                 let mut text = egui::RichText::new(feature_name(&row.name));
                                 if is_hidden {
-                                    text = text.color(style::TEXT_DIM);
+                                    text = text.color(style::pal().text_dim);
                                 }
                                 if ui.add(egui::Label::new(text).sense(egui::Sense::click())).on_hover_text(t!("Antippen zum Umbenennen", "Tap to rename")).clicked() {
                                     self.renaming = Some((row.name.clone(), feature_name(&row.name)));
@@ -193,15 +193,15 @@ impl FormPlyApp {
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                             let (r, bin) = ui.allocate_exact_size(egui::vec2(24.0, 24.0), egui::Sense::click());
                             if bin.hovered() {
-                                ui.painter().rect_filled(r, 6.0, style::ACCENT_SOFT);
+                                ui.painter().rect_filled(r, 6.0, style::pal().accent_soft);
                             }
-                            icons::paint(ui.painter(), r.shrink(3.0), Icon::Trash, if bin.hovered() { style::ACCENT } else { style::TEXT_DIM });
+                            icons::paint(ui.painter(), r.shrink(3.0), Icon::Trash, if bin.hovered() { style::pal().accent } else { style::pal().text_dim });
                             if bin.on_hover_text(t!("Körper löschen", "Delete body")).clicked() {
                                 action = Some(("solid.remove", json!({ "bodies": [row.name] }), tf!("{} gelöscht · Rückgängig holt ihn zurück", "{} deleted · Undo brings it back", feature_name(&row.name))));
                             }
                             let mut small = |icon: Icon, tip: &str| {
                                 let (r, b) = ui.allocate_exact_size(egui::vec2(22.0, 22.0), egui::Sense::click());
-                                icons::paint(ui.painter(), r.shrink(3.0), icon, if b.hovered() { style::ACCENT } else { style::TEXT_DIM });
+                                icons::paint(ui.painter(), r.shrink(3.0), icon, if b.hovered() { style::pal().accent } else { style::pal().text_dim });
                                 b.on_hover_text(tip)
                             };
                             // folder: into one of the folders, a new one, or out again

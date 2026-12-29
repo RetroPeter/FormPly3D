@@ -171,17 +171,17 @@ pub(super) fn template_tile(ui: &mut egui::Ui, i: usize, t: &Template) -> egui::
     let (rect, resp) = ui.allocate_exact_size(size, egui::Sense::click());
     let hot = resp.hovered();
     let p = ui.painter_at(rect);
-    p.rect_filled(rect, 12.0, if hot { style::ACCENT.gamma_multiply(0.08) } else { style::PANEL });
+    p.rect_filled(rect, 12.0, if hot { style::pal().accent.gamma_multiply(0.08) } else { style::pal().panel });
     let pic = egui::Rect::from_min_size(rect.min + egui::vec2(6.0, 6.0), egui::vec2(size.x - 12.0, 102.0));
     if let Some(tex) = picture_texture(ui.ctx(), i, t) {
         let uv = egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0));
         p.add(egui::epaint::RectShape::filled(pic, 8.0, egui::Color32::WHITE).with_texture(tex.id(), uv));
     }
-    p.rect_stroke(rect, 12.0, egui::Stroke::new(1.0, if hot { style::ACCENT } else { style::LINE }), egui::StrokeKind::Inside);
-    let name = p.layout_no_wrap(t.name.get().to_string(), egui::FontId::proportional(14.0), style::TEXT);
-    p.galley(egui::pos2(rect.min.x + 12.0, rect.min.y + 116.0), name, style::TEXT);
-    let about = p.layout(t.about.get().to_string(), egui::FontId::proportional(11.0), style::TEXT_DIM, size.x - 24.0);
-    p.galley(egui::pos2(rect.min.x + 12.0, rect.min.y + 136.0), about, style::TEXT_DIM);
+    p.rect_stroke(rect, 12.0, egui::Stroke::new(1.0, if hot { style::pal().accent } else { style::pal().line }), egui::StrokeKind::Inside);
+    let name = p.layout_no_wrap(t.name.get().to_string(), egui::FontId::proportional(14.0), style::pal().text);
+    p.galley(egui::pos2(rect.min.x + 12.0, rect.min.y + 116.0), name, style::pal().text);
+    let about = p.layout(t.about.get().to_string(), egui::FontId::proportional(11.0), style::pal().text_dim, size.x - 24.0);
+    p.galley(egui::pos2(rect.min.x + 12.0, rect.min.y + 136.0), about, style::pal().text_dim);
     resp.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
