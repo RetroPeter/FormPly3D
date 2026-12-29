@@ -355,11 +355,10 @@ impl FormPlyApp {
         let prefs = crate::prefs::Prefs::load();
         crate::i18n::set_english(prefs.language == "en");
         cc.egui_ctx.set_theme(prefs.theme);
-        let adapter = crate::viewport::install(cc, prefs.msaa);
-        let gpu = adapter.is_some();
+        let (adapter, coming) = crate::viewport::install(cc, prefs.msaa).unzip();
         let mut app = FormPlyApp {
             session: Session::default(),
-            view: View::new(gpu),
+            view: View::new(coming),
             tool: Tool::Select,
             pending: Pending::None,
             mode: Mode::Idle,
@@ -695,6 +694,7 @@ impl eframe::App for FormPlyApp {
         let ctx = ui.ctx().clone();
         self.ctx = Some(ctx.clone());
         crate::startup::frame();
+        self.view.adopt_ready();
         crate::platform::set_waker(&ctx);
         if crate::platform::MOBILE {
             style::fit(&ctx);

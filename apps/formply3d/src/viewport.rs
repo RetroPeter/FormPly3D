@@ -15,9 +15,17 @@ use crate::style;
 mod picking;
 use picking::{AxisPieces, FaceTint, PickTree, Recent, ViewKey};
 
-/// Builds the GPU pipelines on the window's device. Returns false when there is no wgpu
-/// render state (then the view shows a notice instead of the model).
-pub fn install(cc: &eframe::CreationContext<'_>, samples: u32) -> Option<String> {
+/// The view's pipelines, compiling on a thread of their own while the start page already shows
+/// (the compile takes most of a second or more on a phone). [`View::adopt_ready`] puts them in use.
+pub struct Coming {
+    rs: egui_wgpu::RenderState,
+    built: std::sync::mpsc::Receiver<cad_view_egui::Built>,
+}
+
+/// Starts building the GPU pipelines on the window's device: those of the view, then those of
+/// the pictures saved in every design. Returns the adapter's name and the pipelines to come, or
+/// None when there is no wgpu render state (then the view shows a notice instead of the model).
+pub fn install(cc: &eframe::CreationContext<'_>, samples: u32) -> Option<(String, Coming)> {
     let rs = cc.wgpu_render_state.as_ref()?;
     let info = rs.adapter.get_info();
     let adapter = format!("{} ({:?}, {:?})", info.name, info.backend, info.device_type);
@@ -29,20 +37,34 @@ pub fn install(cc: &eframe::CreationContext<'_>, samples: u32) -> Option<String>
     let samples = if samples >= 4 { 4 } else { 1 };
     let scene = GpuTarget { format, depth: Some(wgpu::TextureFormat::Depth32Float), samples, tess: false, oit: false, edges: false };
     let window = GpuTarget { format, depth: None, samples: 1, tess: false, oit: false, edges: false };
-    cad_view_egui::install(rs, scene, window, true, false, |e| log::error!("GPU: {e}"));
-    crate::startup::step(crate::i18n::Text::new("Shader der 3D-Ansicht", "Shaders of the 3D view"));
-    // pictures drawn off screen: the one saved in every design (Meine Designs shows it)
-    match cad_view_gpu::capture::Capturer::new(&rs.adapter, rs.device.clone(), rs.queue.clone()) {
-        Ok(capturer) => {
-            let capturer = std::sync::Arc::new(capturer);
-            cad_engine::capture::install(std::sync::Arc::new(move |scene, cam, w, h| {
-                capturer.rgba(scene, cam, w, h).map(|rgba| cad_engine::capture::Picture { rgba, renderer: "gpu" }).map_err(|e| e.to_string())
-            }));
+    let (send, built) = std::sync::mpsc::channel();
+    let (rs_beside, ctx) = (rs.clone(), cc.egui_ctx.clone());
+    let compile = move || {
+        let started = std::time::Instant::now();
+        // a closed channel only means the app is already closing
+        let _ = send.send(cad_view_egui::build(&rs_beside, scene, window, true, false, |e| log::error!("GPU: {e}")));
+        ctx.request_repaint();
+        crate::startup::beside(crate::i18n::Text::new("Shader der 3D-Ansicht", "Shaders of the 3D view"), started);
+        // pictures drawn off screen: the one saved in every design (Meine Designs shows it).
+        // shortcut: a design saved before this is done (a second or two after the start) is saved
+        // without its picture; it gets one with its next save
+        let started = std::time::Instant::now();
+        match cad_view_gpu::capture::Capturer::new(&rs_beside.adapter, rs_beside.device.clone(), rs_beside.queue.clone()) {
+            Ok(capturer) => {
+                let capturer = std::sync::Arc::new(capturer);
+                cad_engine::capture::install(std::sync::Arc::new(move |scene, cam, w, h| {
+                    capturer.rgba(scene, cam, w, h).map(|rgba| cad_engine::capture::Picture { rgba, renderer: "gpu" }).map_err(|e| e.to_string())
+                }));
+            }
+            Err(e) => log::warn!("Bilder für gespeicherte Designs nicht möglich: {e}"),
         }
-        Err(e) => log::warn!("Bilder für gespeicherte Designs nicht möglich: {e}"),
+        crate::startup::beside(crate::i18n::Text::new("Shader der Vorschaubilder", "Shaders of the preview pictures"), started);
+    };
+    if let Err(e) = std::thread::Builder::new().name("shaders".into()).spawn(compile) {
+        // the view then shows its notice: no thread, no pipelines
+        log::error!("Shader-Thread nicht gestartet: {e}");
     }
-    crate::startup::step(crate::i18n::Text::new("Shader der Vorschaubilder", "Shaders of the preview pictures"));
-    Some(adapter)
+    Some((adapter, Coming { rs: rs.clone(), built }))
 }
 
 /// A world point picked on the open sketch's plane, in sketch coordinates (mm).
@@ -54,6 +76,8 @@ pub struct View {
     key: u64,
     slot: SceneSlot,
     pub gpu: bool,
+    /// The pipelines still compiling ([`View::adopt_ready`]).
+    coming: Option<Coming>,
     /// The model changed: rebuild the scene before the next paint.
     pub stale: bool,
     fit_pending: bool,
@@ -148,8 +172,27 @@ pub struct EdgePick {
 }
 
 impl View {
-    pub fn new(gpu: bool) -> View {
-        View { cam: Camera::default(), scene: None, key: 1, slot: Arc::new(Mutex::new(None)), gpu, stale: true, fit_pending: true, last_error: None, rect: egui::Rect::NOTHING, clicked_at: None, context_at: None, bare: false, hovered: false, lock_orbit: false, drag_is_tap: false, previewing: false, images: Vec::new(), face_cache: Recent::default(), sight_cache: Recent::default(), axes_cache: Recent::default(), bvh: std::cell::RefCell::new(None), last_cam: [0; 14], moving: false, grid_at: (0.0, vec3(0.0, 0.0, 0.0)), swipe: None, two_tap: None, twist: (0.0, false), anim: None, gesture: None, style: Look::Shaded, edge: cad_engine::view::colors::EDGE }
+    pub fn new(coming: Option<Coming>) -> View {
+        View { cam: Camera::default(), scene: None, key: 1, slot: Arc::new(Mutex::new(None)), gpu: coming.is_some(), coming, stale: true, fit_pending: true, last_error: None, rect: egui::Rect::NOTHING, clicked_at: None, context_at: None, bare: false, hovered: false, lock_orbit: false, drag_is_tap: false, previewing: false, images: Vec::new(), face_cache: Recent::default(), sight_cache: Recent::default(), axes_cache: Recent::default(), bvh: std::cell::RefCell::new(None), last_cam: [0; 14], moving: false, grid_at: (0.0, vec3(0.0, 0.0, 0.0)), swipe: None, two_tap: None, twist: (0.0, false), anim: None, gesture: None, style: Look::Shaded, edge: cad_engine::view::colors::EDGE }
+    }
+
+    /// Puts the view's pipelines in use once their thread has built them: here, on the window's
+    /// thread, between two frames (egui draws with them). Until then the view shows its
+    /// background, and the model it holds is drawn as soon as they are there.
+    pub fn adopt_ready(&mut self) {
+        let Some(coming) = &self.coming else { return };
+        match coming.built.try_recv() {
+            Ok(built) => {
+                cad_view_egui::adopt(&coming.rs, built);
+                self.coming = None;
+            }
+            Err(std::sync::mpsc::TryRecvError::Empty) => {}
+            Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                log::error!("Shader der 3D-Ansicht nicht gebaut");
+                self.coming = None;
+                self.gpu = false;
+            }
+        }
     }
 
     pub fn request_fit(&mut self) {
