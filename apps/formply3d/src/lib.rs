@@ -17,6 +17,7 @@ mod sync_ui;
 mod style;
 mod viewport;
 mod ref_images;
+mod startup;
 pub mod platform;
 
 /// The activity the Android app runs in, as the Android entry receives it.
@@ -72,6 +73,7 @@ pub fn run_android(app: AndroidApp) -> eframe::Result<()> {
 }
 
 fn run_with(open: Option<String>, options: eframe::NativeOptions) -> eframe::Result<()> {
+    startup::begin();
     eframe::run_native("FormPly3D", options, Box::new(move |cc| Ok(Box::new(app::FormPlyApp::new(cc, open)))))
 }
 

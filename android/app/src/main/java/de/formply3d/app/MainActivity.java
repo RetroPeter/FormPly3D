@@ -10,6 +10,8 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.Process;
+import android.os.SystemClock;
 import android.provider.MediaStore;
 import android.provider.OpenableColumns;
 import android.util.Log;
@@ -46,9 +48,12 @@ public class MainActivity extends NativeActivity {
     private static native void nativePhotoSaved(boolean saved);
     private static native void nativeKeyboard(float heightDp);
     private static native void nativeDark(boolean dark);
+    private static native void nativeLaunch(long ms);
 
     @Override
     protected void onCreate(Bundle state) {
+        // for the start's times in the app: what passed before its own code runs
+        nativeLaunch(SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime());
         // a phone shows the layout across; a tablet turns freely
         if (getResources().getConfiguration().smallestScreenWidthDp < 600) {
             setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);

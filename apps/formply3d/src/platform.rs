@@ -70,6 +70,12 @@ pub fn system_theme() -> Option<egui::Theme> {
     }
 }
 
+/// Called from MainActivity: the milliseconds from the start of the process to the activity,
+/// for the start's times (startup.rs).
+pub fn set_launch_ms(ms: u64) {
+    crate::startup::before(ms);
+}
+
 /// Android: brings the on-screen keyboard up or down (the system does not, for this activity).
 static KEYBOARD_SWITCH: std::sync::OnceLock<fn(bool)> = std::sync::OnceLock::new();
 /// Whether the keyboard was last asked up.

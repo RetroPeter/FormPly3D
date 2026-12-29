@@ -30,6 +30,7 @@ pub fn install(cc: &eframe::CreationContext<'_>, samples: u32) -> Option<String>
     let scene = GpuTarget { format, depth: Some(wgpu::TextureFormat::Depth32Float), samples, tess: false, oit: false, edges: false };
     let window = GpuTarget { format, depth: None, samples: 1, tess: false, oit: false, edges: false };
     cad_view_egui::install(rs, scene, window, true, false, |e| log::error!("GPU: {e}"));
+    crate::startup::step(crate::i18n::Text::new("Shader der 3D-Ansicht", "Shaders of the 3D view"));
     // pictures drawn off screen: the one saved in every design (Meine Designs shows it)
     match cad_view_gpu::capture::Capturer::new(&rs.adapter, rs.device.clone(), rs.queue.clone()) {
         Ok(capturer) => {
@@ -40,6 +41,7 @@ pub fn install(cc: &eframe::CreationContext<'_>, samples: u32) -> Option<String>
         }
         Err(e) => log::warn!("Bilder für gespeicherte Designs nicht möglich: {e}"),
     }
+    crate::startup::step(crate::i18n::Text::new("Shader der Vorschaubilder", "Shaders of the preview pictures"));
     Some(adapter)
 }
 

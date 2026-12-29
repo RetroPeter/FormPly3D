@@ -160,6 +160,9 @@ impl FormPlyApp {
         egui::Area::new(egui::Id::unique("perf")).anchor(egui::Align2::CENTER_BOTTOM, [0.0, -96.0]).interactable(false).show(ctx, |ui| {
             style::pill().inner_margin(egui::Margin::symmetric(10, 4)).show(ui, |ui| {
                 ui.add(egui::Label::new(egui::RichText::new(text).size(11.5).color(style::pal().text)).extend());
+                // how long the start took, step by step; on a second row where the screen is narrow
+                ui.set_max_width(ctx.content_rect().width() - 48.0);
+                ui.add(egui::Label::new(egui::RichText::new(crate::startup::summary()).size(11.5).color(style::pal().text_dim)).wrap());
             });
         });
         // draw continuously while the overlay is shown: the rate is then what the graphics manage

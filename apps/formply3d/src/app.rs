@@ -350,6 +350,7 @@ pub struct FormPlyApp {
 
 impl FormPlyApp {
     pub fn new(cc: &eframe::CreationContext<'_>, open: Option<String>) -> Self {
+        crate::startup::step(Text::new("Fenster und Grafik", "Window and graphics"));
         style::install(&cc.egui_ctx);
         let prefs = crate::prefs::Prefs::load();
         crate::i18n::set_english(prefs.language == "en");
@@ -477,6 +478,7 @@ impl FormPlyApp {
             // started on its own: the Projekte page first, a design to recover is offered over it
             None => app.start_page = app.thumbs.is_none(),
         }
+        crate::startup::step(Text::new("App einrichten", "Setting up the app"));
         app
     }
 
@@ -692,6 +694,7 @@ impl eframe::App for FormPlyApp {
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
         self.ctx = Some(ctx.clone());
+        crate::startup::frame();
         crate::platform::set_waker(&ctx);
         if crate::platform::MOBILE {
             style::fit(&ctx);

@@ -148,3 +148,9 @@ pub extern "system" fn Java_de_formply3d_app_MainActivity_nativeKeyboard(_: JNIE
 pub extern "system" fn Java_de_formply3d_app_MainActivity_nativeDark(_: JNIEnv, _: JClass, dark: jni::sys::jboolean) {
     formply3d::platform::set_system_dark(dark != 0);
 }
+
+/// MainActivity: the milliseconds from the start of the process to the activity.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_de_formply3d_app_MainActivity_nativeLaunch(_: JNIEnv, _: JClass, ms: jni::sys::jlong) {
+    formply3d::platform::set_launch_ms(u64::try_from(ms).unwrap_or(0));
+}
