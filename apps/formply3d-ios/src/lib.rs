@@ -80,3 +80,9 @@ pub unsafe extern "C" fn formply_exported(name: *const std::ffi::c_char) {
 pub extern "C" fn formply_photo_saved(saved: bool) {
     formply3d::platform::deliver_photo(saved);
 }
+
+/// main.m: the system's look is dark (or light), told whenever the app comes to the front.
+#[unsafe(no_mangle)]
+pub extern "C" fn formply_dark(dark: bool) {
+    formply3d::platform::set_system_dark(dark);
+}

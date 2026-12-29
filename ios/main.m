@@ -1,12 +1,14 @@
 // FormPly3D for iPad: hands over to the app (Rust, apps/formply3d-ios), which runs UIKit
 // itself and does not return. Around it: the on-screen keyboard's height (so the app can keep a
-// text field above it) and the system's file picker (Files app: iCloud Drive, On My iPad, …).
+// text field above it), the system's light or dark look, and the system's file picker (Files
+// app: iCloud Drive, On My iPad, …).
 #import <UIKit/UIKit.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #import <PhotosUI/PhotosUI.h>
 
 extern void formply_main(void);
 extern void formply_keyboard(double height);
+extern void formply_dark(bool dark);
 extern void formply_picked(const char *path);
 extern void formply_exported(const char *name);
 extern void formply_photo_saved(bool saved);
@@ -195,6 +197,13 @@ int main(int argc, char *argv[]) {
         [center addObserverForName:UIKeyboardWillHideNotification object:nil queue:nil usingBlock:^(NSNotification *note) {
             (void)note;
             formply_keyboard(0.0);
+        }];
+        // the system's light or dark look, for the app's setting "System": at the start and each
+        // time the app comes back to the front (changing it in Settings or the Control Centre
+        // leaves the app for a moment)
+        [center addObserverForName:UIApplicationDidBecomeActiveNotification object:nil queue:nil usingBlock:^(NSNotification *note) {
+            (void)note;
+            formply_dark(UIScreen.mainScreen.traitCollection.userInterfaceStyle == UIUserInterfaceStyleDark);
         }];
     }
     formply_main();

@@ -142,3 +142,9 @@ pub extern "system" fn Java_de_formply3d_app_MainActivity_nativePhotoSaved(_: JN
 pub extern "system" fn Java_de_formply3d_app_MainActivity_nativeKeyboard(_: JNIEnv, _: JClass, height: jfloat) {
     formply3d::platform::set_keyboard_height(height);
 }
+
+/// MainActivity: the system's look is dark (or light), at the start and when it changes.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_de_formply3d_app_MainActivity_nativeDark(_: JNIEnv, _: JClass, dark: jni::sys::jboolean) {
+    formply3d::platform::set_system_dark(dark != 0);
+}

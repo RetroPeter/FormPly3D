@@ -5,6 +5,7 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
+import android.content.res.Configuration;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
@@ -27,7 +28,7 @@ import java.io.OutputStream;
 /**
  * FormPly3D runs in this activity (libformply3d_android.so, apps/formply3d-android). What the
  * app needs of Android beyond the window comes from here: the document picker to bring files in
- * and to save exports somewhere, the keyboard, and a full screen.
+ * and to save exports somewhere, the keyboard, the system's light or dark look, and a full screen.
  */
 public class MainActivity extends NativeActivity {
     static {
@@ -44,6 +45,7 @@ public class MainActivity extends NativeActivity {
     private static native void nativeExported(String name);
     private static native void nativePhotoSaved(boolean saved);
     private static native void nativeKeyboard(float heightDp);
+    private static native void nativeDark(boolean dark);
 
     @Override
     protected void onCreate(Bundle state) {
@@ -58,6 +60,19 @@ public class MainActivity extends NativeActivity {
             nativeKeyboard(insets.getInsets(WindowInsets.Type.ime()).bottom / density);
             return v.onApplyWindowInsets(insets);
         });
+        tellLook(getResources().getConfiguration());
+    }
+
+    /** The system switched between light and dark (the manifest keeps the activity for it). */
+    @Override
+    public void onConfigurationChanged(Configuration config) {
+        super.onConfigurationChanged(config);
+        tellLook(config);
+    }
+
+    /** Tells the app whether the system's look is dark: its setting "System" follows it. */
+    private static void tellLook(Configuration config) {
+        nativeDark((config.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES);
     }
 
     @Override

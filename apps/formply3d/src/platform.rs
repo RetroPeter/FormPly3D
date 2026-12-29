@@ -50,6 +50,26 @@ pub fn set_keyboard_height(points: f32) {
     KEYBOARD.store(points.max(0.0).to_bits(), std::sync::atomic::Ordering::Relaxed);
 }
 
+/// The system's look on Android and the iPad, where the window library does not tell it:
+/// 0 not heard yet, 1 light, 2 dark.
+static SYSTEM_LOOK: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
+
+/// Called from MainActivity and the iPad's main.m with the system's look, at the start and
+/// whenever it changes.
+pub fn set_system_dark(dark: bool) {
+    SYSTEM_LOOK.store(if dark { 2 } else { 1 }, std::sync::atomic::Ordering::Relaxed);
+    wake();
+}
+
+/// The system's look as the tablet told it, if it did.
+pub fn system_theme() -> Option<egui::Theme> {
+    match SYSTEM_LOOK.load(std::sync::atomic::Ordering::Relaxed) {
+        1 => Some(egui::Theme::Light),
+        2 => Some(egui::Theme::Dark),
+        _ => None,
+    }
+}
+
 /// Android: brings the on-screen keyboard up or down (the system does not, for this activity).
 static KEYBOARD_SWITCH: std::sync::OnceLock<fn(bool)> = std::sync::OnceLock::new();
 /// Whether the keyboard was last asked up.
@@ -239,9 +259,7 @@ pub fn deliver_exported(name: Option<String>) {
     if let Ok(mut e) = EXPORTED.lock() {
         *e = Some(name);
     }
-    if let Some(ctx) = WAKER.lock().ok().and_then(|w| w.clone()) {
-        ctx.request_repaint();
-    }
+    wake();
 }
 
 /// Whether a picture went into Photos, from the tablet entry: Some(saved) once.
@@ -264,9 +282,7 @@ pub fn deliver_photo(saved: bool) {
     if let Ok(mut p) = PHOTO_SAVED.lock() {
         *p = Some(saved);
     }
-    if let Some(ctx) = WAKER.lock().ok().and_then(|w| w.clone()) {
-        ctx.request_repaint();
-    }
+    wake();
 }
 
 /// Whether the last picture went into Photos, once.
@@ -293,6 +309,13 @@ pub fn set_waker(ctx: &egui::Context) {
     }
 }
 
+/// Wakes the window: something arrived from the system between two frames.
+fn wake() {
+    if let Some(ctx) = WAKER.lock().ok().and_then(|w| w.clone()) {
+        ctx.request_repaint();
+    }
+}
+
 /// Asks the tablet's picker for a picture (its choice comes back as [`deliver_pick`]'s); false
 /// where there is none (the computer's file dialog asks then).
 pub fn pick_picture() -> bool {
@@ -304,9 +327,7 @@ pub fn deliver_pick(path: Option<String>) {
     if let (Some(p), Ok(mut slot)) = (path, PICKED.lock()) {
         *slot = Some(p);
     }
-    if let Some(ctx) = WAKER.lock().ok().and_then(|w| w.clone()) {
-        ctx.request_repaint();
-    }
+    wake();
 }
 
 /// The file chosen in the Files picker since the last call.
@@ -491,5 +512,18 @@ mod tests {
         for other in ["/private/var/mobile/Library/Mobile Documents/com~apple~CloudDocs/Documents/Haken.formply", "/private/var/mobile/Containers/Data/Application/ALT/tmp/Documents/Haken.formply", "/Users/peter/Documents/Haken.formply"] {
             assert_eq!(moved(other), other);
         }
+    }
+}
+
+#[cfg(test)]
+mod look_tests {
+    #[test]
+    fn the_tablets_look_is_known_once_told() {
+        // nothing else in the tests tells a look: unknown until the entry does
+        assert_eq!(super::system_theme(), None);
+        super::set_system_dark(true);
+        assert_eq!(super::system_theme(), Some(egui::Theme::Dark));
+        super::set_system_dark(false);
+        assert_eq!(super::system_theme(), Some(egui::Theme::Light));
     }
 }

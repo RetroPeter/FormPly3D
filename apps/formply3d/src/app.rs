@@ -676,6 +676,10 @@ impl eframe::App for FormPlyApp {
             self.touch.filter(raw_input);
         }
         self.note_input(raw_input);
+        // a tablet's look comes from its own entry (platform.rs), not from the window library
+        if let Some(theme) = crate::platform::system_theme() {
+            raw_input.system_theme = Some(theme);
+        }
     }
 
     fn on_exit(&mut self) {

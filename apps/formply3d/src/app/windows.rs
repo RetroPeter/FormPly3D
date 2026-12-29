@@ -31,7 +31,7 @@ impl FormPlyApp {
                 rule(ui);
                 setting_row(ui, t!("Darstellung", "Appearance"), |ui| {
                     use egui::ThemePreference::{Dark, Light, System};
-                    // "System" only where the system tells its theme (a tablet does not)
+                    // "System" only where the system tells its theme
                     let themes: &[egui::ThemePreference] = if ui.ctx().system_theme().is_some() { &[System, Light, Dark] } else { &[Light, Dark] };
                     let names: Vec<&str> = themes.iter().map(|t| match t {
                         System => "System",
