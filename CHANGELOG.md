@@ -1,5 +1,20 @@
 # Änderungen
 
+## 1.6.2
+
+### Allgemein
+- Dunkler Modus. In den Einstellungen gibt es die neue Zeile „Darstellung“ mit System, Hell und Dunkel; „System“ folgt dem Gerät. Im Dunkeln sind auch die 3D-Ansicht (Grund, Raster, Skizzenlinien) und das Logo dunkel gehalten.
+- Die App ist nach dem Start schneller zu sehen: Die Shader der 3D-Ansicht und der Vorschaubilder werden nebenher vorbereitet, die Startseite wartet nicht mehr darauf.
+- Wie lange der Start dauert, steht jetzt Schritt für Schritt im Protokoll und als zweite Zeile bei „Bildrate anzeigen“.
+- Bausteine aktualisiert: Rust 1.101, die Oberfläche (egui 0.38) und viele weitere Bibliotheken der App und des CAD-Kerns.
+
+### Android
+- „System“ bei der Darstellung folgt auch auf dem Handy und Tablet dem Gerät, beim Start und bei jedem Wechsel.
+- Die App wird mit den aktuellen Android-Werkzeugen gebaut (Gradle 9.9, Android-Plugin 9.5). Die Ziel-Stufe bleibt Android 16 (API 36), die Mindestversion Android 11.
+
+### iPad
+- „System“ bei der Darstellung folgt dem Gerät, beim Start und jedes Mal, wenn die App wieder nach vorn kommt.
+
 ## 1.6.1
 
 ### Allgemein

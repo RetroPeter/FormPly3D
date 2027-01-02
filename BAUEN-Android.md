@@ -23,7 +23,7 @@ unter **Artifacts** („FormPly3D-Android“).
    cargo install cargo-ndk
    ```
 2. **Android-SDK und NDK**, am einfachsten über Android Studio (SDK Manager: „Android SDK
-   Platform 36“, „NDK (Side by side)“), dazu Java 17 und Gradle 8.14.
+   Platform 36“, „NDK (Side by side)“), dazu Java 17 und Gradle 9.9.
 3. Die Pfade setzen, zum Beispiel:
    ```bash
    export ANDROID_HOME=$HOME/Android/Sdk

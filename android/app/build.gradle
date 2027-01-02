@@ -9,7 +9,7 @@ plugins {
 def releaseKeystore = System.getenv("FORMPLY_KEYSTORE") ?: findProperty("formply.keystore")
 
 android {
-    namespace "de.formply3d.app"
+    namespace = "de.formply3d.app"
     compileSdk 36
 
     defaultConfig {
@@ -18,8 +18,8 @@ android {
         minSdk 30
         // the behaviour of the latest Android (16)
         targetSdk 36
-        versionCode 117
-        versionName "1.6.1"
+        versionCode 118
+        versionName "1.6.2"
         ndk {
             abiFilters "arm64-v8a"
         }
@@ -39,7 +39,7 @@ android {
     buildTypes {
         release {
             // a stable release key when one is provided, else the debug key (hand-installed beta)
-            signingConfig releaseKeystore ? signingConfigs.release : signingConfigs.debug
+            signingConfig = releaseKeystore ? signingConfigs.release : signingConfigs.debug
             minifyEnabled false
         }
     }
@@ -51,7 +51,7 @@ android {
 
     packaging {
         jniLibs {
-            useLegacyPackaging true
+            useLegacyPackaging = true
         }
     }
 }

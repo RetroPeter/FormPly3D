@@ -24,7 +24,7 @@ jobs:
     env:
       BUNDLE_ID: de.retropeter.formply3d
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
           lfs: false
@@ -146,7 +146,7 @@ jobs:
           mv "$RUNNER_TEMP"/export/*.ipa "$ipa"
           echo "ipa=$ipa" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: FormPly3D-iPad-Store
           path: dist/ios/*.ipa

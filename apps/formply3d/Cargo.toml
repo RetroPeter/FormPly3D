@@ -28,11 +28,11 @@ cad-record = { package = "plycore-record", path = "../../third_party/core/plycor
 cad-io = { package = "formply-io", path = "../../third_party/core/crates/io" }
 
 # the client of FormPly3D Sync, shared with FormPly3D Vault
-formply-sync = { git = "https://github.com/RetroPeter/FormPly3D-Sync", rev = "528c9d9", features = ["app"] }
+formply-sync = { git = "https://github.com/RetroPeter/FormPly3D-Sync", rev = "4fb3e97", features = ["app"] }
 serde = { version = "1", features = ["derive"] }
-eframe = { version = "0.37", default-features = false, features = ["default_fonts", "wgpu", "persistence", "links"] }
-egui = { version = "0.37", features = ["default_fonts"] }
-egui-wgpu = "0.37"
+eframe = { version = "0.38", default-features = false, features = ["default_fonts", "wgpu", "persistence", "links"] }
+egui = { version = "0.38", features = ["default_fonts"] }
+egui-wgpu = "0.38"
 wgpu = { version = "30", default-features = false, features = ["std", "wgsl"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
 log = "0.4"
@@ -46,18 +46,18 @@ image = { version = "0.25", default-features = false, features = ["png", "jpeg"]
 [target.'cfg(not(any(target_os = "ios", target_os = "android")))'.dependencies]
 # Linux windows (Wayland, X11) and the system clipboard: the clipboard crate would build its
 # Wayland part on the tablets too (they count as unix), so these stay off there.
-eframe = { version = "0.37", default-features = false, features = ["wayland", "x11", "clipboard"] }
-rfd = "0.17"
+eframe = { version = "0.38", default-features = false, features = ["wayland", "x11", "clipboard"] }
+rfd = "0.18"
 
 # Screen readers (AccessKit); eframe has them on Android only with the GameActivity.
 [target.'cfg(not(target_os = "android"))'.dependencies.eframe]
-version = "0.37"
+version = "0.38"
 default-features = false
 features = ["accesskit"]
 
 # The Android app runs in a NativeActivity (apps/formply3d-android starts it).
 [target.'cfg(target_os = "android")'.dependencies]
-eframe = { version = "0.37", default-features = false, features = ["android-native-activity"] }
+eframe = { version = "0.38", default-features = false, features = ["android-native-activity"] }
 winit = "0.30"
 
 [build-dependencies]

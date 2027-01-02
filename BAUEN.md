@@ -8,12 +8,12 @@ Es muss nichts aus dem Internet geladen werden. Einmal installiert sein müssen 
 
 | Werkzeug | Version | wofür |
 |---|---|---|
-| Rust (rustup) | 1.99.1 (steht in `rust-toolchain.toml`) | die App |
+| Rust (rustup) | 1.101.0 (steht in `rust-toolchain.toml`) | die App |
 | NSIS | 3.x | nur der Windows-Installer |
 | MinGW-w64 | – | nur zum Bauen der Windows-App unter Linux |
 
 Rust installieren: <https://rustup.rs>. Die passende Version holt sich `rustup` beim ersten Bauen
-selbst; wer ganz ohne Internet bauen will, installiert sie vorher (`rustup toolchain install 1.99.1`).
+selbst; wer ganz ohne Internet bauen will, installiert sie vorher (`rustup toolchain install 1.101.0`).
 
 ## Ohne Internet bauen
 

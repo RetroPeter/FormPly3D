@@ -10,7 +10,7 @@ Unicode true
 !include "FileFunc.nsh"
 
 !ifndef VERSION
-  !define VERSION "1.6.1"
+  !define VERSION "1.6.2"
 !endif
 !ifndef DIST
   !define DIST "..\..\dist\windows"

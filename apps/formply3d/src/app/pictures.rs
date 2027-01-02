@@ -181,7 +181,7 @@ fn fmt_mm_plain(v: f64) -> String {
 
 /// The view's part of the window's frame as a PNG.
 fn write_png(path: &std::path::Path, image: &egui::ColorImage, view: egui::Rect, ppp: f32) -> Result<(), String> {
-    let [w, h] = image.size;
+    let [w, h] = image.resolution();
     // the view's rectangle in pixels, inside the frame
     let x0 = ((view.left() * ppp).round().max(0.0) as usize).min(w);
     let y0 = ((view.top() * ppp).round().max(0.0) as usize).min(h);
@@ -193,7 +193,7 @@ fn write_png(path: &std::path::Path, image: &egui::ColorImage, view: egui::Rect,
     }
     let mut data = Vec::with_capacity(cw * ch * 4);
     for y in y0..y1 {
-        for p in &image.pixels[y * w + x0..y * w + x1] {
+        for p in &image.pixels()[y * w + x0..y * w + x1] {
             let [r, g, b, a] = p.to_srgba_unmultiplied();
             data.extend_from_slice(&[r, g, b, a]);
         }

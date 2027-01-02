@@ -45,7 +45,7 @@ fn tile(ui: &mut egui::Ui, name: &str, when: &str, tex: Option<&egui::TextureHan
     match tex {
         Some(tex) => {
             // the saved picture is wider than the tile: its middle, without stretching
-            let [w, h] = tex.size().map(|v| v as f32);
+            let [w, h] = tex.resolution().map(|v| v as f32);
             let keep = (pic.aspect_ratio() / (w / h)).min(1.0);
             let uv = egui::Rect::from_center_size(egui::pos2(0.5, 0.5), egui::vec2(keep, (w / h / pic.aspect_ratio()).min(1.0)));
             p.add(egui::epaint::RectShape::filled(pic, 8.0, egui::Color32::WHITE).with_texture(tex.id(), uv));
