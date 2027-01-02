@@ -61,6 +61,8 @@ Sync-Server ab.
 - **Dateien:** Öffnen von STEP, IGES, STL, 3MF, OBJ und glTF, Export als STEP, IGES, STL, 3MF
   und OBJ, Skizzen und Flächen als DXF (Laser, Plotter)
 - **Sync:** Designs auf allen Geräten, auf dem Gerät verschlüsselt (siehe „Sync“)
+- **Hell oder dunkel:** Die Darstellung folgt dem Gerät oder bleibt fest hell oder dunkel,
+  umschaltbar in den Einstellungen
 
 ## Installieren
 

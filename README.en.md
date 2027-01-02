@@ -58,6 +58,8 @@ and keep their designs in step through a self-hosted, end-to-end encrypted sync 
 - **Files:** opens STEP, IGES, STL, 3MF, OBJ and glTF, exports STEP, IGES, STL, 3MF and OBJ,
   sketches and faces as DXF (laser, plotter)
 - **Sync:** designs on every device, encrypted on the device (see “Sync”)
+- **Light or dark:** the look follows the device or stays light or dark, switchable in the
+  settings
 
 ## Install
 
